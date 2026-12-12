@@ -1,6 +1,3 @@
-import React from 'react';
-
-// El resto del código que ya existe...
 export default function About() {
   return (
     <section className="about-section section-wrap" id="about">

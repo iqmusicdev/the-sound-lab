@@ -1,6 +1,3 @@
-import React from 'react';
-
-// El resto del código que ya existe...
 export default function Footer() {
   return (
     <footer className="site-footer section-wrap" id="contact">

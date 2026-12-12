@@ -1,6 +1,3 @@
-import React from 'react';
-
-// El resto del código que ya existe...
 const projects = [
   {
     number: "01",

@@ -1,6 +1,22 @@
-node_modules/
-dist/
+# Dependencias (se regeneran con npm install)
+node_modules
+
+# Build de producción
+dist
+dist-ssr
+
+# Variables de entorno y archivos locales
 .env
-.env.local
-.DS_Store
+.env.*
+*.local
+
+# Logs
+logs
 *.log
+npm-debug.log*
+
+# Editor y sistema
+.idea
+.DS_Store
+.vscode/*
+!.vscode/extensions.json

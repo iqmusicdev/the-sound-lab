@@ -28,7 +28,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .brand { display: flex; flex-direction: column; gap: 5px; }
 .brand-name, .footer-brand { font-size: 17px; font-weight: 700; letter-spacing: -.06em; }
-.brand-owner, .header-index, .eyebrow, .hero-meta, .stage-label, .stage-hint,
+.brand-owner, .header-index, .eyebrow, .hero-meta, .stage-label, .stage-hint, .stage-readout,
 .section-count, .site-footer > span, .site-footer > a:last-child {
   font-family: var(--mono); font-size: 9px; letter-spacing: .12em;
 }
@@ -50,8 +50,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .text-link:hover { color: var(--accent); border-color: var(--accent); }
 .text-link span { color: var(--accent); font-size: 15px; }
 
-.sculpture-stage { height: 460px; position: relative; display: grid; place-items: center; perspective: 900px; overflow: hidden; border-radius: 50%; }
-.sculpture-stage::before { content: ""; position: absolute; width: 75%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(107,128,204,.13), transparent 68%); filter: blur(15px); }
+.sculpture-stage { height: 460px; position: relative; display: grid; place-items: center; perspective: 900px; overflow: hidden; border: 1px solid var(--line); touch-action: pan-y; cursor: crosshair; }
 .sculpture { position: relative; width: 270px; height: 270px; transform-style: preserve-3d; transform: rotateX(var(--rotate-x, 0deg)) rotateY(var(--rotate-y, 0deg)); transition: transform .22s ease-out; animation: float 7s ease-in-out infinite; }
 .sculpture-core { position: absolute; inset: 68px; border-radius: 42% 58% 62% 38% / 44% 40% 60% 56%; background: radial-gradient(circle at 30% 25%, #f5f7ff 0, #9ca8c9 8%, #41485c 27%, #151923 58%, #050609 78%); box-shadow: inset -18px -20px 34px #030407, inset 10px 8px 22px #c7d1ed, 0 0 65px rgba(126,151,226,.2); transform: rotateZ(-25deg); }
 .sculpture-ring { position: absolute; inset: 28px 0; border: 2px solid transparent; border-top-color: #e0e7ff; border-bottom-color: #6579b8; border-radius: 50%; filter: drop-shadow(0 0 8px rgba(166,185,255,.5)); }
@@ -59,9 +58,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .ring-two { transform: rotateY(-58deg) rotateX(57deg) rotateZ(48deg); border-top-color: #a6b9ff; }
 .ring-three { inset: 48px -18px; transform: rotateX(75deg) rotateZ(-35deg); border-top-color: #879ce1; opacity: .8; }
 .sculpture-glow { position: absolute; inset: 20%; border-radius: 50%; background: rgba(118,146,255,.12); filter: blur(38px); transform: translateZ(-40px); }
-.stage-label, .stage-hint { position: absolute; color: #777d8e; }
-.stage-label { top: 16%; right: 8%; }
-.stage-hint { bottom: 12%; }
+.stage-label, .stage-hint, .stage-readout { position: absolute; color: #777d8e; }
+.stage-label { top: 18px; left: 18px; }
+.stage-readout { top: 18px; right: 18px; font-variant-numeric: tabular-nums; }
+.stage-hint { bottom: 18px; left: 18px; }
+.stage-corner { position: absolute; width: 12px; height: 12px; border: 0 solid #4a4e59; pointer-events: none; }
+.corner-tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+.corner-tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+.corner-bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+.corner-br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
 .hero-meta { position: absolute; bottom: 26px; left: 0; right: 0; display: flex; justify-content: space-between; color: #676a72; font-size: 8px; }
 
 .work-section { padding-top: 90px; padding-bottom: 110px; border-top: 1px solid var(--line); }

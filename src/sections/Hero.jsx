@@ -1,6 +1,9 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import CssSculpture from "../components/CssSculpture.jsx";
+import SceneBoundary from "../components/SceneBoundary.jsx";
 
-// Cuánto gira la escultura como máximo (grados) y qué tan rápido persigue al cursor.
+const SculptureCanvas = lazy(() => import("../components/SculptureCanvas.jsx"));
+
 const MAX_ROTATE_Y = 24;
 const MAX_ROTATE_X = 18;
 const FOLLOW_SPEED = 8;
@@ -9,16 +12,15 @@ const formatAxis = (n) => (n >= 0 ? "+" : "-") + Math.abs(n).toFixed(2);
 
 export default function Hero() {
   const stageRef = useRef(null);
-  const sculptureRef = useRef(null);
   const readoutRef = useRef(null);
+  const [sceneReady, setSceneReady] = useState(false);
 
-  // target: hacia dónde apunta el cursor. current: dónde está la escultura ahora.
+  // target: hacia dónde apunta el cursor. pointer: valor suavizado, compartido con la escena 3D.
   const target = useRef({ x: 0, y: 0 });
-  const current = useRef({ x: 0, y: 0 });
+  const pointer = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const stage = stageRef.current;
-    const sculpture = sculptureRef.current;
     const readout = readoutRef.current;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -29,18 +31,16 @@ export default function Hero() {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
 
-      // Amortiguación independiente de la tasa de refresco.
       const k = 1 - Math.exp(-dt * FOLLOW_SPEED);
-      const c = current.current;
+      const c = pointer.current;
       const t = target.current;
       c.x += (t.x - c.x) * k;
       c.y += (t.y - c.y) * k;
 
-      sculpture.style.setProperty("--rotate-y", `${c.x * MAX_ROTATE_Y}deg`);
-      sculpture.style.setProperty("--rotate-x", `${c.y * -MAX_ROTATE_X}deg`);
+      stage.style.setProperty("--rotate-y", `${c.x * MAX_ROTATE_Y}deg`);
+      stage.style.setProperty("--rotate-x", `${c.y * -MAX_ROTATE_X}deg`);
       readout.textContent = `X ${formatAxis(c.x)}  Y ${formatAxis(c.y)}`;
 
-      // Si ya llegó (casi) a su destino, el bucle se duerme.
       if (Math.abs(t.x - c.x) < 0.0005 && Math.abs(t.y - c.y) < 0.0005) {
         c.x = t.x;
         c.y = t.y;
@@ -106,13 +106,12 @@ export default function Hero() {
         <span className="stage-corner corner-bl" aria-hidden="true" />
         <span className="stage-corner corner-br" aria-hidden="true" />
 
-        <div ref={sculptureRef} className="sculpture">
-          <div className="sculpture-core" />
-          <div className="sculpture-ring ring-one" />
-          <div className="sculpture-ring ring-two" />
-          <div className="sculpture-ring ring-three" />
-          <div className="sculpture-glow" />
-        </div>
+        {!sceneReady && <CssSculpture />}
+        <SceneBoundary>
+          <Suspense fallback={null}>
+            <SculptureCanvas pointer={pointer} onReady={() => setSceneReady(true)} />
+          </Suspense>
+        </SceneBoundary>
 
         <span className="stage-label">FORM STUDY Nº 001</span>
         <span className="stage-readout" ref={readoutRef} aria-hidden="true">X +0.00  Y +0.00</span>

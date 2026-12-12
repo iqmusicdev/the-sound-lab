@@ -17,7 +17,7 @@ export default function Hero() {
 
   // target: hacia dónde apunta el cursor. pointer: valor suavizado, compartido con la escena 3D.
   const target = useRef({ x: 0, y: 0 });
-  const pointer = useRef({ x: 0, y: 0 });
+  const pointer = useRef({ x: 0, y: 0, active: false });
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -62,12 +62,14 @@ export default function Hero() {
       const bounds = stage.getBoundingClientRect();
       target.current.x = (event.clientX - bounds.left) / bounds.width - 0.5;
       target.current.y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      pointer.current.active = true;
       wake();
     }
 
     function onLeave() {
       target.current.x = 0;
       target.current.y = 0;
+      pointer.current.active = false;
       wake();
     }
 

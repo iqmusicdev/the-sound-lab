@@ -101,8 +101,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 
 @keyframes float { 0%,100% { translate: 0 0; } 50% { translate: 0 -12px; } }
 
-.stage-canvas { position: absolute; inset: 0; pointer-events: none; animation: fade-in .8s ease both; }
-@keyframes fade-in { from { opacity: 0; } }
+.stage-canvas { position: absolute; inset: 0; pointer-events: none; }
+
 
 @media (max-width: 760px) {
   .site-header { min-height: 78px; padding-inline: 6%; }

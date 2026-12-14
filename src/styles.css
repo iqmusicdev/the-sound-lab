@@ -63,6 +63,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .stage-readout { top: 18px; right: 18px; font-variant-numeric: tabular-nums; }
 .stage-hint { bottom: 18px; left: 18px; }
 .stage-corner { position: absolute; width: 12px; height: 12px; border: 0 solid #4a4e59; pointer-events: none; }
+.stage-switch {
+  position: absolute;
+  bottom: 2.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 0.5rem;
+}
 .corner-tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
 .corner-tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
 .corner-bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
@@ -129,3 +138,44 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+:root {
+  --bg: #0e0e10;
+}
+
+html,
+body,
+#root {
+  background: var(--bg);
+}
+
+/* Todas las secciones, con el mismo tono plano */
+main > section,
+.section-wrap {
+  background: var(--bg);
+}
+
+/* El escenario de la escultura no pinta su propio fondo */
+.sculpture-stage,
+.stage-canvas {
+  background: transparent;
+}
+
+
+
+.sculpture-stage {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  overflow: visible; /* que la escultura no quede recortada por un marco */
+}
+
+.stage-corner {
+  display: none; /* las esquinas del marco */
+}
+
+:root { --bg: #0e0e10; }
+html, body, #root { background: var(--bg); }
+main > section, .section-wrap { background: var(--bg); }
+.sculpture-stage, .stage-canvas { background: transparent; }

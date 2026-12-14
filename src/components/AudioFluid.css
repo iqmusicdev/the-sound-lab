@@ -1,0 +1,22 @@
+.audio-fluid__btn {
+  position: absolute;
+  left: 50%;
+  bottom: 2.5rem;
+  transform: translateX(-50%);
+  z-index: 2;
+  padding: 0.7rem 1.6rem;
+  font: inherit;
+  font-size: 0.75rem;
+  letter-spacing: 0.25em;
+  color: #eee;
+  background: rgba(14, 14, 16, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 150ms ease, background 150ms ease;
+}
+.audio-fluid__btn:hover {
+  border-color: rgba(255, 255, 255, 0.7);
+  background: rgba(14, 14, 16, 0.8);
+}

@@ -175,7 +175,18 @@ main > section,
   display: none; /* las esquinas del marco */
 }
 
-:root { --bg: #0e0e10; }
-html, body, #root { background: var(--bg); }
-main > section, .section-wrap { background: var(--bg); }
-.sculpture-stage, .stage-canvas { background: transparent; }
+/* Selector LIQUID / RINGS */
+.stage-switch button {
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: #85878d;
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+.stage-switch button:hover { color: #f0f0ed; }
+.stage-switch button.on { color: #f0f0ed; border-color: #f0f0ed; }

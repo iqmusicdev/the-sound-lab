@@ -7,6 +7,16 @@ const ORANGE = "#ff5a1f"; // naranja provisional
 
 const smooth = (rate, dt) => 1 - Math.exp(-dt * rate);
 
+// Curva suave 0→1 entre a y b (se queda en 0 antes de a y en 1 después de b).
+const smoothstep = (a, b, x) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+// Inclinación de los anillos. La esfera se alinea con ella al aplanarse.
+const RINGS_TILT_X = -0.95;
+const RINGS_TILT_Y = -0.25;
+
 // Qué tan avanzado va el scroll sobre el Hero: 0 arriba del todo, 1 cuando ya salió.
 function useScrollRef() {
   const ref = useRef(0);
@@ -89,10 +99,11 @@ function Floating({ children }) {
 // ---------------------------------------------------------------------------
 // Opción A: superficie líquida
 // ---------------------------------------------------------------------------
-function Liquid({ pointer }) {
+function Liquid({ pointer, mix }) {
   const scrollRaw = useScrollRef();
   const reduceMotion = useReduceMotion();
   const state = useRef({ presence: 0, scroll: 0 });
+  const wrap = useRef(null);
   const viewportWidth = useThree((s) => s.viewport.width);
   const fit = Math.min(1, viewportWidth / 3.6);
 
@@ -107,6 +118,7 @@ function Liquid({ pointer }) {
           uScroll: { value: 0 },
           uPointerDir: { value: new Vector3(0, 0, 1) },
           uOrange: { value: new Color(ORANGE) },
+          uFade: { value: 1 },
         },
       }),
     []
@@ -125,16 +137,26 @@ function Liquid({ pointer }) {
     u.uPresence.value = s.presence;
     u.uScroll.value = reduceMotion ? 0 : s.scroll;
     u.uPointerDir.value.set(pointer.current.x * 2.2, -pointer.current.y * 2.2, 1).normalize();
+
+    // Transición: la esfera se inclina hasta el plano de los anillos y se aplana en un disco
+    // (primera mitad del recorrido), luego desaparece para dejar paso a los anillos.
+    const m = mix.current;
+    const e = smoothstep(0, 0.55, m);
+    u.uFade.value = 1 - 0.8 * e; // se oscurece mientras se aplana, sin destello blanco
+    const w = wrap.current;
+    w.visible = m < 0.55;
+    w.rotation.set(RINGS_TILT_X * e, RINGS_TILT_Y * e, 0);
+    w.scale.set(1 + 0.2 * e, 1 + 0.2 * e, Math.max(1 - e, 0.001));
   });
 
   return (
-    <Floating>
+    <group ref={wrap}>
       <group scale={1.45 * fit}>
         <mesh material={material}>
           <icosahedronGeometry args={[1, 32]} />
         </mesh>
       </group>
-    </Floating>
+    </group>
   );
 }
 
@@ -143,7 +165,7 @@ function Liquid({ pointer }) {
 // ---------------------------------------------------------------------------
 const RING_COUNT = 9;
 
-function Rings({ pointer }) {
+function Rings({ pointer, mix }) {
   const scrollRaw = useScrollRef();
   const reduceMotion = useReduceMotion();
   const state = useRef({ presence: 0, scroll: 0 });
@@ -157,7 +179,7 @@ function Rings({ pointer }) {
       new ShaderMaterial({
         vertexShader: RINGS_VERT,
         fragmentShader: CHROME_FRAG,
-        uniforms: { uOrange: { value: new Color(ORANGE) } },
+        uniforms: { uOrange: { value: new Color(ORANGE) }, uFade: { value: 1 } },
       }),
     []
   );
@@ -189,32 +211,68 @@ function Rings({ pointer }) {
 
     // El conjunto se inclina hacia el cursor y se "abre" con el scroll.
     const g = group.current;
-    g.rotation.x = -0.95 + pointer.current.y * 0.45 + s.scroll * 0.55;
-    g.rotation.y = -0.25 + pointer.current.x * 0.6 + (reduceMotion ? 0 : Math.sin(t * 0.2) * 0.08);
+    g.rotation.x = RINGS_TILT_X + pointer.current.y * 0.45 + s.scroll * 0.55;
+    g.rotation.y = RINGS_TILT_Y + pointer.current.x * 0.6 + (reduceMotion ? 0 : Math.sin(t * 0.2) * 0.08);
+
+    // Transición: los anillos nacen del centro hacia afuera, uno tras otro.
+    const m = mix.current;
+    g.visible = m > 0.18;
 
     // Onda que viaja de adentro hacia afuera: cada anillo sube y baja con un desfase.
     const amp = 0.10 + 0.16 * s.presence + 0.10 * s.scroll;
     for (let i = 0; i < RING_COUNT; i++) {
       const ring = ringRefs.current[i];
       if (!ring) continue;
+      const start = 0.2 + i * 0.05;
+      const born = smoothstep(start, start + 0.3, m);
+      ring.visible = born > 0.002;
       const phase = t * 1.4 - i * 0.55;
       ring.position.z = Math.sin(phase) * amp;
-      ring.scale.setScalar(1 + Math.sin(phase) * 0.03);
+      ring.scale.setScalar(Math.max(born, 0.0001) * (1 + Math.sin(phase) * 0.03));
+    }
+  });
+
+  return (
+    <group ref={group} scale={1.2 * fit}>
+      {geometries.map((geo, i) => (
+        <mesh
+          key={i}
+          ref={(el) => (ringRefs.current[i] = el)}
+          geometry={geo}
+          material={material}
+        />
+      ))}
+    </group>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Escultura: las dos formas montadas a la vez, unidas por un valor de transición
+//   0 = líquida   1 = anillos
+// ---------------------------------------------------------------------------
+const TRANSITION_SECONDS = 1.3;
+
+function Sculpture({ pointer, variant }) {
+  const reduceMotion = useReduceMotion();
+  const mix = useRef(variant === "rings" ? 1 : 0);
+
+  useFrame((_, delta) => {
+    const target = variant === "rings" ? 1 : 0;
+    const dt = Math.min(delta, 0.05);
+    if (reduceMotion) {
+      mix.current = target; // sin animación: cambio directo
+    } else {
+      // Velocidad constante: la curva suave la aplica cada forma con smoothstep.
+      const diff = target - mix.current;
+      const step = dt / TRANSITION_SECONDS;
+      mix.current += Math.sign(diff) * Math.min(Math.abs(diff), step);
     }
   });
 
   return (
     <Floating>
-      <group ref={group} scale={1.2 * fit}>
-        {geometries.map((geo, i) => (
-          <mesh
-            key={i}
-            ref={(el) => (ringRefs.current[i] = el)}
-            geometry={geo}
-            material={material}
-          />
-        ))}
-      </group>
+      <Liquid pointer={pointer} mix={mix} />
+      <Rings pointer={pointer} mix={mix} />
     </Floating>
   );
 }
@@ -228,7 +286,7 @@ export default function SculptureCanvas({ pointer, onReady, variant = "liquid" }
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={onReady}
       >
-        {variant === "rings" ? <Rings pointer={pointer} /> : <Liquid pointer={pointer} />}
+        <Sculpture pointer={pointer} variant={variant} />
       </Canvas>
     </div>
   );

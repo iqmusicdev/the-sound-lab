@@ -13,6 +13,7 @@
 // ---------- Fragment compartido (cromo falso) ----------
 export const CHROME_FRAG = /* glsl */ `
 uniform vec3 uOrange;
+uniform float uFade; // 1 = normal, <1 = más oscuro (se usa en la transición)
 varying vec3 vNormalV;
 varying vec3 vPosV;
 
@@ -32,7 +33,7 @@ void main() {
   col += uOrange * under * 0.40;
   col += uOrange * rim * 0.35;
 
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col * uFade, 1.0);
 }
 `;
 

@@ -1,5 +1,3 @@
-
-
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import CssSculpture from "../components/CssSculpture.jsx";
 import SceneBoundary from "../components/SceneBoundary.jsx";
@@ -15,7 +13,7 @@ const formatAxis = (n) => (n >= 0 ? "+" : "-") + Math.abs(n).toFixed(2);
 export default function Hero() {
   const stageRef = useRef(null);
   const readoutRef = useRef(null);
-  const [sceneReady, setSceneReady] = useState(false)
+  const [sceneReady, setSceneReady] = useState(false);
   const [variant, setVariant] = useState("liquid");
 
   // target: hacia dónde apunta el cursor. pointer: valor suavizado, compartido con la escena 3D.
@@ -89,7 +87,7 @@ export default function Hero() {
   }, []);
 
   return (
-  <section className="hero section-wrap" id="home">
+    <section className="hero section-wrap" id="home">
       <div className="hero-copy">
         <p className="eyebrow"><span className="status-dot" /> MUSIC PRODUCER & CREATIVE DEVELOPER</p>
         <h1>Exploring the<br />space between<br /><span>sound & design.</span></h1>
@@ -114,18 +112,14 @@ export default function Hero() {
         {!sceneReady && <CssSculpture />}
         <SceneBoundary>
           <Suspense fallback={null}>
-            <SculptureCanvas pointer={pointer} onReady={() => setSceneReady(true)} />
+            <SculptureCanvas variant={variant} pointer={pointer} onReady={() => setSceneReady(true)} />
           </Suspense>
         </SceneBoundary>
+        <div className="stage-switch">
+          <button type="button" className={variant === "liquid" ? "on" : ""} onClick={() => setVariant("liquid")}>LIQUID</button>
+          <button type="button" className={variant === "rings" ? "on" : ""} onClick={() => setVariant("rings")}>RINGS</button>
+        </div>
 
-        <div className="stage-switch">
-  <button type="button" className={variant === "liquid" ? "on" : ""} onClick={() => setVariant("liquid")}>LIQUID</button>
-  <button type="button" className={variant === "rings" ? "on" : ""} onClick={() => setVariant("rings")}>RINGS</button>
-</div>
-        <div className="stage-switch">
-  <button type="button" className={variant === "liquid" ? "on" : ""} onClick={() => setVariant("liquid")}>LIQUID</button>
-  <button type="button" className={variant === "rings" ? "on" : ""} onClick={() => setVariant("rings")}>RINGS</button>
-</div>
 
         <span className="stage-readout" ref={readoutRef} aria-hidden="true">X +0.00  Y +0.00</span>
 

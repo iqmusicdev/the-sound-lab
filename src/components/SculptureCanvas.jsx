@@ -79,8 +79,17 @@ function Floating({ children }) {
   useEffect(() => () => material.dispose(), [material]);
 
   useFrame((st) => {
-    const p = reduceMotion ? 0 : Math.sin((st.clock.elapsedTime * Math.PI * 2) / FLOAT_PERIOD);
+    const time = st.clock.elapsedTime;
+    const p = reduceMotion ? 0 : Math.sin((time * Math.PI * 2) / FLOAT_PERIOD);
     body.current.position.y = p * FLOAT_HEIGHT;
+
+    // Giro autónomo muy lento sobre el eje propio, con una inclinación orgánica secundaria.
+    // El movimiento se pausa si el usuario ha solicitado reducir animaciones.
+    if (!reduceMotion) {
+      body.current.rotation.y = time * 0.12;
+      body.current.rotation.x = Math.sin(time * 0.23) * 0.035;
+      body.current.rotation.z = Math.cos(time * 0.17) * 0.018;
+    }
     // Cuando la escultura sube, el charco se hace más pequeño y tenue (está más lejos).
     const k = 1 - p * 0.10;
     glow.current.scale.set(2.6 * k, 0.26 * k, 1);

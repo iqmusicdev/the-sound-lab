@@ -190,3 +190,116 @@ main > section,
 }
 .stage-switch button:hover { color: #f0f0ed; }
 .stage-switch button.on { color: #f0f0ed; border-color: #f0f0ed; }
+
+/* Cymatic Hero controls */
+.cymatic-controls {
+  position: absolute;
+  z-index: 3;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  max-width: 430px;
+  padding: 13px 15px;
+  border: 1px solid rgba(255,255,255,.13);
+  background: rgba(8,9,12,.72);
+  backdrop-filter: blur(14px);
+}
+.cymatic-control { display: grid; gap: 9px; color: #9296a0; font-size: 8px; letter-spacing: .12em; }
+.cymatic-control > span { display: flex; justify-content: space-between; gap: 8px; }
+.cymatic-control output { color: #f0f0ed; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.cymatic-control input { width: 100%; accent-color: #d9dce2; cursor: pointer; }
+.stage-frequency { position: absolute; z-index: 2; left: 20px; top: 18px; display: grid; gap: 3px; pointer-events: none; }
+.stage-frequency-value { color: #f0f0ed; font-size: 20px; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.stage-frequency-value small { color: #858995; font-size: 9px; letter-spacing: .12em; }
+.stage-frequency-caption { color: #777d8e; font-size: 7px; letter-spacing: .16em; }
+
+
+
+@media (max-width: 600px) {
+  .cymatic-controls { left: 10px; right: 10px; bottom: 10px; gap: 13px; padding: 11px; }
+  .stage-frequency { left: 12px; top: 48px; }
+  .stage-switch { top: 10px; right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cymatic-controls input { scroll-behavior: auto; }
+}
+
+/* Fix: keep the WebGL sculpture behind the interactive Hero UI. */
+.sculpture-stage {
+  isolation: isolate;
+  position: relative;
+}
+
+.stage-canvas {
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stage-canvas canvas {
+  pointer-events: none !important;
+}
+
+.stage-switch,
+.cymatic-controls,
+.stage-frequency,
+.stage-readout {
+  z-index: 5;
+}
+
+.stage-switch,
+.cymatic-controls {
+  pointer-events: auto;
+}
+
+.stage-switch button,
+.cymatic-controls input {
+  pointer-events: auto;
+  position: relative;
+}
+
+/* Keep the mode selector clear of the control panel on desktop. */
+.stage-switch {
+  bottom: 112px;
+}
+
+@media (max-width: 600px) {
+  .stage-switch {
+    top: 10px;
+    right: 10px;
+    bottom: auto;
+  }
+}
+
+@media (min-width: 761px) {
+  /* El contenedor del Hero ocupa más pantalla (solo el Hero, las otras secciones no cambian) */
+  .hero.section-wrap {
+    width: min(1560px, 94%);
+    grid-template-columns: 1.05fr 1fr;
+    min-height: 760px;
+  }
+
+  .hero h1 {
+    font-size: clamp(56px, 6.8vw, 104px);
+  }
+
+  /* Escultura más grande: el canvas escala con la altura del escenario */
+  .sculpture-stage {
+    height: clamp(520px, 76vh, 720px);
+  }
+
+  .stage-switch {
+  left: 0;
+  right: 0;
+  transform: none;
+  justify-content: center;
+  bottom: 1.25rem;
+}
+
+.stage-switch button {
+  /* el espaciado entre letras añade un hueco al final; esto lo compensa */
+  padding: 0.5rem 1rem 0.5rem calc(1rem + 0.2em);
+}
+}

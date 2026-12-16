@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Color, ShaderMaterial, TorusGeometry, Vector3 } from "three";
-import { CHROME_FRAG, LIQUID_VERT, RINGS_VERT } from "../lib/sculptureShaders.js";
+import { CHROME_FRAG, RINGS_VERT } from "../lib/sculptureShaders.js";
+import { CYMATIC_VERT } from "../lib/cymaticShaders.js";
 
-const ORANGE = "#ff5a1f"; // naranja provisional
+const ORANGE = "#d8d8d8"; // acento neutro: la escultura es solo blanco y carbón 
 
 const smooth = (rate, dt) => 1 - Math.exp(-dt * rate);
 
@@ -99,7 +100,7 @@ function Floating({ children }) {
 // ---------------------------------------------------------------------------
 // Opción A: superficie líquida
 // ---------------------------------------------------------------------------
-function Liquid({ pointer, mix }) {
+function Liquid({ pointer, mix, frequency, amplitude }) {
   const scrollRaw = useScrollRef();
   const reduceMotion = useReduceMotion();
   const state = useRef({ presence: 0, scroll: 0 });
@@ -110,12 +111,14 @@ function Liquid({ pointer, mix }) {
   const material = useMemo(
     () =>
       new ShaderMaterial({
-        vertexShader: LIQUID_VERT,
+        vertexShader: CYMATIC_VERT,
         fragmentShader: CHROME_FRAG,
         uniforms: {
           uTime: { value: 0 },
           uPresence: { value: 0 },
           uScroll: { value: 0 },
+          uFrequency: { value: 0.45 },
+          uAmplitude: { value: 0.65 },
           uPointerDir: { value: new Vector3(0, 0, 1) },
           uOrange: { value: new Color(ORANGE) },
           uFade: { value: 1 },
@@ -134,6 +137,8 @@ function Liquid({ pointer, mix }) {
     s.scroll += (scrollRaw.current - s.scroll) * smooth(4, dt);
 
     u.uTime.value = reduceMotion ? 0 : st.clock.elapsedTime;
+    u.uFrequency.value = (frequency - 40) / (880 - 40);
+    u.uAmplitude.value = amplitude;
     u.uPresence.value = s.presence;
     u.uScroll.value = reduceMotion ? 0 : s.scroll;
     u.uPointerDir.value.set(pointer.current.x * 2.2, -pointer.current.y * 2.2, 1).normalize();
@@ -252,7 +257,7 @@ function Rings({ pointer, mix }) {
 // ---------------------------------------------------------------------------
 const TRANSITION_SECONDS = 1.3;
 
-function Sculpture({ pointer, variant }) {
+function Sculpture({ pointer, variant, frequency, amplitude }) {
   const reduceMotion = useReduceMotion();
   const mix = useRef(variant === "rings" ? 1 : 0);
 
@@ -271,13 +276,13 @@ function Sculpture({ pointer, variant }) {
 
   return (
     <Floating>
-      <Liquid pointer={pointer} mix={mix} />
+      <Liquid pointer={pointer} mix={mix} frequency={frequency} amplitude={amplitude} />
       <Rings pointer={pointer} mix={mix} />
     </Floating>
   );
 }
 
-export default function SculptureCanvas({ pointer, onReady, variant = "liquid" }) {
+export default function SculptureCanvas({ pointer, onReady, variant = "liquid", frequency = 420, amplitude = 0.65 }) {
   return (
     <div className="stage-canvas">
       <Canvas
@@ -286,7 +291,7 @@ export default function SculptureCanvas({ pointer, onReady, variant = "liquid" }
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={onReady}
       >
-        <Sculpture pointer={pointer} variant={variant} />
+        <Sculpture pointer={pointer} variant={variant} frequency={frequency} amplitude={amplitude} />
       </Canvas>
     </div>
   );

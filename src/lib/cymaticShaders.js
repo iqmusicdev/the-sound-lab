@@ -1,0 +1,51 @@
+// Frequency-driven standing-wave field for the Liquid Chrome sculpture.
+// This is an artistic spherical resonance model, not a physical water solver.
+export const CYMATIC_VERT = /* glsl */ `
+uniform float uTime;
+uniform float uFrequency;
+uniform float uAmplitude;
+uniform float uPresence;
+uniform float uScroll;
+uniform vec3 uPointerDir;
+varying vec3 vNormalV;
+varying vec3 vPosV;
+varying float vPattern;
+
+float resonance(vec3 d) {
+  float theta = atan(d.z, d.x);
+  float latitude = asin(clamp(d.y, -1.0, 1.0));
+  float bands = 3.0 + uFrequency * 13.0;
+  float radial = sin((latitude + 1.5707963) * bands);
+  float angular = cos(theta * (2.0 + floor(uFrequency * 10.0)));
+  float interference = radial * angular;
+  float rings = sin(length(d.xz) * (8.0 + uFrequency * 28.0) - uTime * 0.22);
+  return interference * 0.72 + rings * 0.18;
+}
+
+float field(vec3 d) {
+  float pattern = resonance(d);
+  float pulse = sin(uTime * 0.65 + uFrequency * 8.0) * 0.08;
+  float disturbance = pow(max(dot(d, normalize(uPointerDir)), 0.0), 8.0) * uPresence * 0.12;
+  return pattern * uAmplitude * 0.19 + pulse * uAmplitude + disturbance;
+}
+
+void main() {
+  vec3 d = normalize(position);
+  vec3 up = abs(d.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+  vec3 tangent = normalize(cross(up, d));
+  vec3 bitangent = cross(d, tangent);
+  float e = 0.012;
+  vec3 p0 = d * (1.0 + field(d));
+  vec3 d1 = normalize(d + tangent * e);
+  vec3 d2 = normalize(d + bitangent * e);
+  vec3 p1 = d1 * (1.0 + field(d1));
+  vec3 p2 = d2 * (1.0 + field(d2));
+  vec3 n = normalize(cross(p1 - p0, p2 - p0));
+  if (dot(n, d) < 0.0) n = -n;
+  vec4 mv = modelViewMatrix * vec4(p0, 1.0);
+  vNormalV = normalize(normalMatrix * n);
+  vPosV = mv.xyz;
+  vPattern = resonance(d);
+  gl_Position = projectionMatrix * mv;
+}
+`;

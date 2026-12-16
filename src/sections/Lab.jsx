@@ -11,7 +11,7 @@ function ExperimentVisual({ symbol }) {
     <div className={`experiment-art experiment-art--${symbol}`} aria-hidden="true">
       {symbol === "field" && <><div className="field-orbit field-orbit--one" /><div className="field-orbit field-orbit--two" /><div className="field-core" /></>}
       {symbol === "synth" && <><div className="synth-wave"><i /><i /><i /><i /><i /><i /><i /></div><div className="synth-keys"><i /><i /><i /><i /><i /><i /><i /><i /><i /></div></>}
-      {symbol === "particles" && <div className="particle-cloud">{Array.from({ length: 22 }, (_, i) => <i key={i} style={{ "--i": i }} />)}</div>}
+      {symbol === "particles" && <div className="particle-cloud">{Array.from({ length: 22 }, (_, i) => { const angle = i * 2.399; const radius = 18 + (i % 5) * 15; return <i key={i} style={{ transform: `translate(-50%, -50%) translate(${Math.cos(angle) * radius}px, ${Math.sin(angle) * radius}px)`, opacity: 0.3 + (i % 5) * 0.14 }} />; })}</div>}
       <span className="experiment-art__label">INTERACTIVE STUDY / 0{symbol === "field" ? "1" : symbol === "synth" ? "2" : "3"}</span>
     </div>
   );

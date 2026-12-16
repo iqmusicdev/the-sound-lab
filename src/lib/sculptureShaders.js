@@ -1,19 +1,18 @@
 /*
  * Shaders de la escultura del Hero (sin dependencias, sin drei).
  *
- * Como no usamos drei/Environment, no hay mapa de reflejos real. En su lugar el fragment shader
- * "finge" un estudio fotográfico: según hacia dónde apunta el reflejo pinta una luz grande arriba,
- * tiras verticales de luz y un destello naranja desde abajo. Resultado: acabado cromado
- * negro / blanco / naranja, barato de calcular y fácil de afinar.
+ * Iluminación de estudio procedural: softboxes blancos, bandas verticales
+ * y reflejos fríos azul acero. Es una aproximación artística al cromo;
+ * todavía no utiliza un environment map real.
  *
- * three.js añade solo las declaraciones de position, normal, modelViewMatrix, projectionMatrix
- * y normalMatrix, por eso aquí no se declaran.
+ * three.js añade solo las declaraciones de position, normal, modelViewMatrix,
+ * projectionMatrix y normalMatrix, por eso aquí no se declaran.
  */
 
-// ---------- Fragment compartido (cromo falso) ----------
+// ---------- Fragment compartido (Liquid Chrome) ----------
 export const CHROME_FRAG = /* glsl */ `
-uniform vec3 uOrange;
-uniform float uFade; // 1 = normal, <1 = más oscuro (se usa en la transición)
+uniform vec3 uSteelBlue;
+uniform float uFade;
 varying vec3 vNormalV;
 varying vec3 vPosV;
 
@@ -22,16 +21,26 @@ void main() {
   vec3 v = normalize(-vPosV);
   vec3 r = reflect(-v, n);
 
-  float top   = smoothstep(0.20, 0.90, r.y);                       // luz grande de arriba
-  float strip = smoothstep(0.86, 0.97, sin(r.x * 4.0 + r.y * 2.0)); // tiras verticales
-  float under = smoothstep(0.10, 0.95, -r.y);                       // rebote desde abajo
-  float rim   = pow(1.0 - max(dot(n, v), 0.0), 3.0);                // borde
+  // Softbox superior ancho y dos paneles verticales de estudio.
+  float topSoftbox = smoothstep(0.05, 0.82, r.y) *
+                    (1.0 - smoothstep(0.82, 0.98, abs(r.x)));
+  float sidePanel = exp(-pow((r.x - 0.58) * 5.0, 2.0)) *
+                    smoothstep(-0.55, 0.55, r.y);
+  float sidePanelLeft = exp(-pow((r.x + 0.72) * 7.0, 2.0)) *
+                        smoothstep(-0.35, 0.65, r.y);
 
-  vec3 col = vec3(0.012);
-  col += vec3(1.0) * top * 0.85;
-  col += vec3(1.0) * strip * 0.45;
-  col += uOrange * under * 0.40;
-  col += uOrange * rim * 0.35;
+  // Franjas definidas para dar lectura de metal pulido.
+  float bands = smoothstep(0.88, 0.985, sin(r.x * 5.2 + r.y * 1.8));
+  float lowerBounce = smoothstep(0.15, 0.95, -r.y);
+  float fresnel = pow(1.0 - max(dot(n, v), 0.0), 3.2);
+
+  vec3 col = vec3(0.006, 0.008, 0.012);
+  col += vec3(0.96, 0.98, 1.0) * topSoftbox * 0.92;
+  col += vec3(0.78, 0.84, 0.92) * bands * 0.48;
+  col += vec3(0.72, 0.82, 0.94) * sidePanel * 0.58;
+  col += vec3(0.90, 0.94, 1.0) * sidePanelLeft * 0.34;
+  col += uSteelBlue * lowerBounce * 0.16;
+  col += uSteelBlue * fresnel * 0.20;
 
   gl_FragColor = vec4(col * uFade, 1.0);
 }

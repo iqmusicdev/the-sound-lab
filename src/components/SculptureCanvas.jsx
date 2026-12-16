@@ -4,7 +4,7 @@ import { Color, ShaderMaterial, TorusGeometry, Vector3 } from "three";
 import { CHROME_FRAG, RINGS_VERT } from "../lib/sculptureShaders.js";
 import { CYMATIC_VERT } from "../lib/cymaticShaders.js";
 
-const STEEL_BLUE = "#7894b5"; // tinte frío, reservado para reflejos sutiles
+const CHROME = "#d8d8d8"; // reflejo neutro para el cromo monocromático
 
 const smooth = (rate, dt) => 1 - Math.exp(-dt * rate);
 
@@ -120,7 +120,7 @@ function Liquid({ pointer, mix, frequency, amplitude }) {
           uFrequency: { value: 0.45 },
           uAmplitude: { value: 0.65 },
           uPointerDir: { value: new Vector3(0, 0, 1) },
-          uSteelBlue: { value: new Color(STEEL_BLUE) },
+          uChrome: { value: new Color(CHROME) },
           uFade: { value: 1 },
         },
       }),
@@ -184,7 +184,7 @@ function Rings({ pointer, mix }) {
       new ShaderMaterial({
         vertexShader: RINGS_VERT,
         fragmentShader: CHROME_FRAG,
-        uniforms: { uSteelBlue: { value: new Color(STEEL_BLUE) }, uFade: { value: 1 } },
+        uniforms: { uChrome: { value: new Color(CHROME) }, uFade: { value: 1 } },
       }),
     []
   );

@@ -4,7 +4,7 @@ import { createAudioReactive } from "../lib/audioReactive";
 import "./FluidBackground.css";
 import "./AudioFluid.css";
 
-const CHARCOAL = { r: 14, g: 14, b: 16 };
+const CHARCOAL = { r: 11, g: 11, b: 11 };
 
 function whiteInk() {
   const v = 0.55 + Math.random() * 0.45;

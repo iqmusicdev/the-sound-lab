@@ -1,17 +1,16 @@
 /*
  * Shaders de la escultura del Hero (sin dependencias, sin drei).
  *
- * Iluminación de estudio procedural: softboxes blancos, bandas verticales
- * y reflejos fríos azul acero. Es una aproximación artística al cromo;
- * todavía no utiliza un environment map real.
+ * Iluminación de estudio procedural en blanco, plata y carbón.
+ * Aproximación artística al cromo, sin mapa de entorno real.
  *
  * three.js añade solo las declaraciones de position, normal, modelViewMatrix,
  * projectionMatrix y normalMatrix, por eso aquí no se declaran.
  */
 
-// ---------- Fragment compartido (Liquid Chrome) ----------
+// ---------- Fragment compartido (cromo monocromático) ----------
 export const CHROME_FRAG = /* glsl */ `
-uniform vec3 uSteelBlue;
+uniform vec3 uChrome;
 uniform float uFade;
 varying vec3 vNormalV;
 varying vec3 vPosV;
@@ -21,26 +20,16 @@ void main() {
   vec3 v = normalize(-vPosV);
   vec3 r = reflect(-v, n);
 
-  // Softbox superior ancho y dos paneles verticales de estudio.
-  float topSoftbox = smoothstep(0.05, 0.82, r.y) *
-                    (1.0 - smoothstep(0.82, 0.98, abs(r.x)));
-  float sidePanel = exp(-pow((r.x - 0.58) * 5.0, 2.0)) *
-                    smoothstep(-0.55, 0.55, r.y);
-  float sidePanelLeft = exp(-pow((r.x + 0.72) * 7.0, 2.0)) *
-                        smoothstep(-0.35, 0.65, r.y);
+  float top = smoothstep(0.20, 0.90, r.y);
+  float strip = smoothstep(0.86, 0.97, sin(r.x * 4.0 + r.y * 2.0));
+  float under = smoothstep(0.10, 0.95, -r.y);
+  float rim = pow(1.0 - max(dot(n, v), 0.0), 3.0);
 
-  // Franjas definidas para dar lectura de metal pulido.
-  float bands = smoothstep(0.88, 0.985, sin(r.x * 5.2 + r.y * 1.8));
-  float lowerBounce = smoothstep(0.15, 0.95, -r.y);
-  float fresnel = pow(1.0 - max(dot(n, v), 0.0), 3.2);
-
-  vec3 col = vec3(0.006, 0.008, 0.012);
-  col += vec3(0.96, 0.98, 1.0) * topSoftbox * 0.92;
-  col += vec3(0.78, 0.84, 0.92) * bands * 0.48;
-  col += vec3(0.72, 0.82, 0.94) * sidePanel * 0.58;
-  col += vec3(0.90, 0.94, 1.0) * sidePanelLeft * 0.34;
-  col += uSteelBlue * lowerBounce * 0.16;
-  col += uSteelBlue * fresnel * 0.20;
+  vec3 col = vec3(0.012);
+  col += vec3(1.0) * top * 0.85;
+  col += vec3(1.0) * strip * 0.45;
+  col += uChrome * under * 0.40;
+  col += uChrome * rim * 0.35;
 
   gl_FragColor = vec4(col * uFade, 1.0);
 }

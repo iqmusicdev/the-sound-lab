@@ -110,6 +110,9 @@ export function createAudioReactive(sim, audioEl, opts = {}) {
       audioEl.pause();
       cancelAnimationFrame(raf);
     },
+    seek(time) {
+      if (Number.isFinite(time)) audioEl.currentTime = Math.max(0, Math.min(time, audioEl.duration || time));
+    },
     destroy() {
       cancelAnimationFrame(raf);
       audioEl.pause();

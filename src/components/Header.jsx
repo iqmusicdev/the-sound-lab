@@ -1,8 +1,8 @@
 const links = [
   ["Music", "#music"],
-  ["Projects", "#projects"],
+  ["Store", "#store"],
+  ["Lab", "#lab"],
   ["About", "#about"],
-  ["Contact", "#contact"],
 ];
 
 export default function Header() {
@@ -12,13 +12,9 @@ export default function Header() {
         <span className="brand-name">THE SOUND LAB<span className="accent">.</span></span>
         <span className="brand-owner">ANDRÉS RESTREPO</span>
       </a>
-
       <nav className="main-nav" aria-label="Main navigation">
-        {links.map(([label, href]) => (
-          <a key={label} href={href}>{label}</a>
-        ))}
+        {links.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
       </nav>
-
       <span className="header-index">INDEPENDENT CREATIVE SPACE&nbsp; / &nbsp;001</span>
     </header>
   );

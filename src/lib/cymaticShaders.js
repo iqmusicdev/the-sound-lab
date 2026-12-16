@@ -24,9 +24,15 @@ float resonance(vec3 d) {
 
 float field(vec3 d) {
   float pattern = resonance(d);
-  float pulse = sin(uTime * 0.65 + uFrequency * 8.0) * 0.08;
+  // Ondas lentas de distintas escalas: dan sensación de materia viva sin agitar la forma.
+  float driftA = sin(d.x * 3.4 + uTime * 0.20) * cos(d.z * 2.8 - uTime * 0.16);
+  float driftB = sin(d.y * 4.1 - uTime * 0.13 + d.x * 1.7);
+  float organicMotion = driftA * 0.035 + driftB * 0.018;
+
+  // Pulso de resonancia discreto para que la superficie respire, no bombee.
+  float pulse = sin(uTime * 0.48 + uFrequency * 8.0) * 0.045;
   float disturbance = pow(max(dot(d, normalize(uPointerDir)), 0.0), 8.0) * uPresence * 0.12;
-  return pattern * uAmplitude * 0.19 + pulse * uAmplitude + disturbance;
+  return pattern * uAmplitude * 0.19 + (pulse + organicMotion) * uAmplitude + disturbance;
 }
 
 void main() {

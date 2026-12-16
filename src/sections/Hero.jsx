@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import CssSculpture from "../components/CssSculpture.jsx";
 import SceneBoundary from "../components/SceneBoundary.jsx";
 import CymaticControls from "../components/CymaticControls.jsx";
 
@@ -14,7 +13,6 @@ const formatAxis = (n) => (n >= 0 ? "+" : "-") + Math.abs(n).toFixed(2);
 export default function Hero() {
   const stageRef = useRef(null);
   const readoutRef = useRef(null);
-  const [sceneReady, setSceneReady] = useState(false);
   const [variant, setVariant] = useState("liquid");
   const [frequency, setFrequency] = useState(256);
   const [amplitude, setAmplitude] = useState(0.65);
@@ -113,10 +111,9 @@ export default function Hero() {
           <span className="stage-corner corner-bl" aria-hidden="true" />
           <span className="stage-corner corner-br" aria-hidden="true" />
 
-          {!sceneReady && <CssSculpture />}
           <SceneBoundary>
             <Suspense fallback={null}>
-              <SculptureCanvas variant={variant} pointer={pointer} frequency={frequency} amplitude={amplitude} onReady={() => setSceneReady(true)} />
+              <SculptureCanvas variant={variant} pointer={pointer} frequency={frequency} amplitude={amplitude} />
             </Suspense>
           </SceneBoundary>
 

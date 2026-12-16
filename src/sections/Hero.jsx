@@ -101,31 +101,33 @@ export default function Hero() {
         <a className="text-link" href="#projects">EXPLORE SELECTED WORK <span>↗</span></a>
       </div>
 
-      <div
-        ref={stageRef}
-        className="sculpture-stage"
-        role="group"
-        aria-label="Interactive cymatic sculpture with frequency and amplitude controls"
-      >
-        <span className="stage-corner corner-tl" aria-hidden="true" />
-        <span className="stage-corner corner-tr" aria-hidden="true" />
-        <span className="stage-corner corner-bl" aria-hidden="true" />
-        <span className="stage-corner corner-br" aria-hidden="true" />
+      <div className="hero-visual">
+        <div
+          ref={stageRef}
+          className="sculpture-stage"
+          role="group"
+          aria-label="Interactive cymatic sculpture with frequency and amplitude controls"
+        >
+          <span className="stage-corner corner-tl" aria-hidden="true" />
+          <span className="stage-corner corner-tr" aria-hidden="true" />
+          <span className="stage-corner corner-bl" aria-hidden="true" />
+          <span className="stage-corner corner-br" aria-hidden="true" />
 
-        {!sceneReady && <CssSculpture />}
-        <SceneBoundary>
-          <Suspense fallback={null}>
-            <SculptureCanvas variant={variant} pointer={pointer} frequency={frequency} amplitude={amplitude} onReady={() => setSceneReady(true)} />
-          </Suspense>
-        </SceneBoundary>
-        <div className="stage-switch">
-          <button type="button" className={variant === "liquid" ? "on" : ""} onClick={() => setVariant("liquid")}>RESONANCE</button>
-          <button type="button" className={variant === "rings" ? "on" : ""} onClick={() => setVariant("rings")}>RINGS</button>
+          {!sceneReady && <CssSculpture />}
+          <SceneBoundary>
+            <Suspense fallback={null}>
+              <SculptureCanvas variant={variant} pointer={pointer} frequency={frequency} amplitude={amplitude} onReady={() => setSceneReady(true)} />
+            </Suspense>
+          </SceneBoundary>
+
+          <div className="stage-frequency" aria-live="polite">
+            <span className="stage-frequency-value">{Math.round(frequency)} <small>HZ</small></span>
+            <span className="stage-frequency-caption">CYMATIC FREQUENCY</span>
+          </div>
+
+          <span className="stage-readout" ref={readoutRef} aria-hidden="true">X +0.00  Y +0.00</span>
         </div>
-        <div className="stage-frequency" aria-live="polite">
-          <span className="stage-frequency-value">{Math.round(frequency)} <small>HZ</small></span>
-          <span className="stage-frequency-caption">CYMATIC FREQUENCY</span>
-        </div>
+
         <CymaticControls
           frequency={frequency}
           amplitude={amplitude}
@@ -133,9 +135,10 @@ export default function Hero() {
           onAmplitudeChange={setAmplitude}
         />
 
-
-        <span className="stage-readout" ref={readoutRef} aria-hidden="true">X +0.00  Y +0.00</span>
-
+        <div className="stage-switch" role="group" aria-label="Sculpture form">
+          <button type="button" aria-pressed={variant === "liquid"} className={variant === "liquid" ? "on" : ""} onClick={() => setVariant("liquid")}>RESONANCE</button>
+          <button type="button" aria-pressed={variant === "rings"} className={variant === "rings" ? "on" : ""} onClick={() => setVariant("rings")}>RINGS</button>
+        </div>
       </div>
 
       <div className="hero-meta">

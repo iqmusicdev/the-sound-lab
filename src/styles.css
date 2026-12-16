@@ -64,13 +64,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .stage-hint { bottom: 18px; left: 18px; }
 .stage-corner { position: absolute; width: 12px; height: 12px; border: 0 solid #4a4e59; pointer-events: none; }
 .stage-switch {
-  position: absolute;
-  bottom: 2.6rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
   display: flex;
+  justify-content: center;
   gap: 0.5rem;
+  margin-top: 1.25rem;
 }
 .corner-tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
 .corner-tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
@@ -192,25 +189,6 @@ main > section,
 .stage-switch button.on { color: #f0f0ed; border-color: #f0f0ed; }
 
 /* Cymatic Hero controls */
-.cymatic-controls {
-  position: absolute;
-  z-index: 3;
-  left: 18px;
-  right: 18px;
-  bottom: 18px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 22px;
-  max-width: 430px;
-  padding: 13px 15px;
-  border: 1px solid rgba(255,255,255,.13);
-  background: rgba(8,9,12,.72);
-  backdrop-filter: blur(14px);
-}
-.cymatic-control { display: grid; gap: 9px; color: #9296a0; font-size: 8px; letter-spacing: .12em; }
-.cymatic-control > span { display: flex; justify-content: space-between; gap: 8px; }
-.cymatic-control output { color: #f0f0ed; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
-.cymatic-control input { width: 100%; accent-color: #d9dce2; cursor: pointer; }
 .stage-frequency { position: absolute; z-index: 2; left: 20px; top: 18px; display: grid; gap: 3px; pointer-events: none; }
 .stage-frequency-value { color: #f0f0ed; font-size: 20px; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
 .stage-frequency-value small { color: #858995; font-size: 9px; letter-spacing: .12em; }
@@ -219,12 +197,7 @@ main > section,
 
 
 @media (max-width: 600px) {
-  .cymatic-controls { left: 10px; right: 10px; bottom: 10px; gap: 13px; padding: 11px; }
-  .stage-frequency { left: 12px; top: 48px; }
-  .stage-switch { top: 10px; right: 10px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cymatic-controls input { scroll-behavior: auto; }
+  .stage-frequency { left: 12px; top: 14px; }
 }
 
 /* Fix: keep the WebGL sculpture behind the interactive Hero UI. */
@@ -260,19 +233,6 @@ main > section,
   position: relative;
 }
 
-/* Keep the mode selector clear of the control panel on desktop. */
-.stage-switch {
-  bottom: 112px;
-}
-
-@media (max-width: 600px) {
-  .stage-switch {
-    top: 10px;
-    right: 10px;
-    bottom: auto;
-  }
-}
-
 @media (min-width: 761px) {
   /* El contenedor del Hero ocupa más pantalla (solo el Hero, las otras secciones no cambian) */
   .hero.section-wrap {
@@ -290,16 +250,127 @@ main > section,
     height: clamp(520px, 76vh, 720px);
   }
 
-  .stage-switch {
-  left: 0;
-  right: 0;
-  transform: none;
-  justify-content: center;
-  bottom: 1.25rem;
-}
-
 .stage-switch button {
   /* el espaciado entre letras añade un hueco al final; esto lo compensa */
   padding: 0.5rem 1rem 0.5rem calc(1rem + 0.2em);
 }
+}
+
+/* Escultura + selector de forma: el selector va debajo, en el flujo normal, para no chocar con el panel */
+.hero-visual {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ---------- Hero: escultura + controles verticales a su derecha ---------- */
+.hero-visual {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: clamp(18px, 2.2vw, 36px);
+  align-items: center;
+  min-width: 0;
+}
+.hero-visual > .sculpture-stage { grid-column: 1; grid-row: 1; }
+.hero-visual > .cymatic-controls { grid-column: 2; grid-row: 1; }
+.hero-visual > .stage-switch { grid-column: 1; grid-row: 2; }
+
+/* Controles verticales: riel de 1px, perilla circular, tipografía mono como el resto del escenario */
+.cymatic-controls {
+  display: flex;
+  gap: clamp(18px, 1.8vw, 30px);
+  font-family: var(--mono);
+}
+.cymatic-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: #777d8e;
+  cursor: pointer;
+}
+.cymatic-control output {
+  min-width: 4ch;
+  text-align: center;
+  color: #f0f0ed;
+  font-size: 13px;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.cymatic-control output small {
+  margin-left: 2px;
+  color: #858995;
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+.cymatic-label {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em; /* compensa el espacio que deja el letter-spacing tras la última letra */
+}
+
+.cymatic-control input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  writing-mode: vertical-lr; /* vertical */
+  direction: rtl;            /* mínimo abajo, máximo arriba */
+  width: 11px;
+  height: clamp(180px, 34vh, 300px);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  --rail: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,.2));
+}
+
+/* Riel: línea gris + tramo lleno en blanco hasta la perilla (--fill lo pone React) */
+.cymatic-control input[type="range"]::-webkit-slider-runnable-track {
+  width: 11px;
+  height: 100%;
+  background:
+    linear-gradient(to top, #f0f0ed var(--fill, 50%), transparent var(--fill, 50%)) center / 1px 100% no-repeat,
+    var(--rail) center / 1px 100% no-repeat;
+}
+.cymatic-control input[type="range"]::-moz-range-track {
+  width: 11px;
+  height: 100%;
+  background:
+    linear-gradient(to top, #f0f0ed var(--fill, 50%), transparent var(--fill, 50%)) center / 1px 100% no-repeat,
+    var(--rail) center / 1px 100% no-repeat;
+}
+
+/* Perilla: círculo carbón con borde blanco */
+.cymatic-control input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #f0f0ed;
+  border-radius: 50%;
+  background: #0e0e10;
+  transition: box-shadow 150ms ease, background 150ms ease;
+}
+.cymatic-control input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #f0f0ed;
+  border-radius: 50%;
+  background: #0e0e10;
+  transition: box-shadow 150ms ease, background 150ms ease;
+}
+.cymatic-control:hover input[type="range"]::-webkit-slider-thumb { background: #f0f0ed; }
+.cymatic-control:hover input[type="range"]::-moz-range-thumb { background: #f0f0ed; }
+.cymatic-control input[type="range"]:focus-visible { outline: none; }
+.cymatic-control input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(240,240,237,.2); }
+.cymatic-control input[type="range"]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(240,240,237,.2); }
+
+/* Móvil: una sola columna, controles debajo de la escultura y el selector al final */
+@media (max-width: 760px) {
+  .hero-visual { grid-template-columns: 1fr; row-gap: 18px; }
+  .hero-visual > .sculpture-stage { grid-column: 1; grid-row: 1; }
+  .hero-visual > .cymatic-controls { grid-column: 1; grid-row: 2; justify-content: center; gap: 44px; }
+  .hero-visual > .stage-switch { grid-column: 1; grid-row: 3; margin-top: 0; }
+  .cymatic-control input[type="range"] { height: 120px; }
 }

@@ -757,9 +757,7 @@ export function fluidSimulation(canvas, options = {}) {
     }
 
     initFramebuffers();
-    multipleSplats(34);
-    for (let i = 0; i < 8; i++)
-        splatStack.push(10 + parseInt(Math.random() * 10));
+    // Sin ráfagas iniciales: el fluido permanece quieto hasta recibir audio.
 
     let lastColorChangeTime = Date.now();
     let virtualSeeded = false;
@@ -1067,68 +1065,7 @@ export function fluidSimulation(canvas, options = {}) {
         teardown.push(() => target.removeEventListener(type, handler, opts));
     }
 
-    on(window, 'mousemove', e => {
-        const { x, y } = pointerPos(e.clientX, e.clientY);
-        const p = pointers[0];
-        if (!p.everMoved) {
-            p.everMoved = true;
-            p.x = x;
-            p.y = y;
-            p.down = true;
-            return;
-        }
-        p.down = true;
-        p.moved = true;
-        p.dx = (x - p.x) * 5.0;
-        p.dy = (y - p.y) * 5.0;
-        p.x = x;
-        p.y = y;
-        p.color = generateColor();
-    });
-
-    on(window, 'touchmove', e => {
-        const touches = e.targetTouches;
-        for (let i = 0; i < touches.length; i++) {
-            if (i >= pointers.length)
-                pointers.push(new pointerPrototype());
-            const p = pointers[i];
-            const { x, y } = pointerPos(touches[i].clientX, touches[i].clientY);
-            p.down = true;
-            p.moved = p.everMoved === true;
-            p.everMoved = true;
-            p.dx = (x - p.x) * 8.0;
-            p.dy = (y - p.y) * 8.0;
-            p.x = x;
-            p.y = y;
-        }
-    }, { passive: true });
-
-    on(window, 'touchstart', e => {
-        const touches = e.targetTouches;
-        for (let i = 0; i < touches.length; i++) {
-            if (i >= pointers.length)
-                pointers.push(new pointerPrototype());
-            const p = pointers[i];
-            const { x, y } = pointerPos(touches[i].clientX, touches[i].clientY);
-            p.id = touches[i].identifier;
-            p.down = true;
-            p.x = x;
-            p.y = y;
-            p.color = generateColor();
-        }
-    }, { passive: true });
-
-    on(window, 'mouseup', () => {
-        pointers[0].down = false;
-    });
-
-    on(window, 'touchend', e => {
-        const touches = e.changedTouches;
-        for (let i = 0; i < touches.length; i++)
-            for (let j = 0; j < pointers.length; j++)
-                if (touches[i].identifier == pointers[j].id)
-                    pointers[j].down = false;
-    });
+    // No se registran eventos de ratón ni táctiles: el cursor no impulsa el fluido.
 
     return {
         destroy() {

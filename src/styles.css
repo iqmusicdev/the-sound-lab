@@ -682,3 +682,30 @@ main > section,
   .spotify-player__topline, .spotify-player__bottom { font-size: 7px; }
   .music-footer { left: 5vw; right: 5vw; }
 }
+
+
+/* Music: rings visual on the left, Spotify listening panel on the right */
+.music-content {
+  grid-template-columns: minmax(0, .9fr) minmax(420px, 1.1fr);
+  gap: clamp(28px, 5vw, 76px);
+}
+.music-visual-column { min-width: 0; display: flex; flex-direction: column; }
+.music-visual-column .music-intro { max-width: 420px; }
+.music-rings-stage {
+  position: relative;
+  width: min(100%, 510px);
+  height: clamp(270px, 34vw, 410px);
+  margin: -4px auto 0;
+}
+.music-rings-canvas { position: absolute; inset: 0; }
+.music-rings-canvas canvas { display: block; width: 100%; height: 100%; }
+.music-rings-loading { width: 100%; height: 100%; }
+.spotify-player { align-self: center; width: 100%; }
+@media (max-width: 900px) {
+  .music-content { grid-template-columns: 1fr; gap: 30px; }
+  .music-visual-column { align-items: center; text-align: center; }
+  .music-visual-column .music-intro { max-width: 520px; }
+  .music-description { margin-inline: auto; }
+  .music-rings-stage { width: min(100%, 520px); height: 300px; }
+  .spotify-player { max-width: 650px; }
+}

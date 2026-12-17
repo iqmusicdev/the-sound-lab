@@ -17,6 +17,7 @@ const smoothstep = (a, b, x) => {
 // Inclinación de los anillos. La esfera se alinea con ella al aplanarse.
 const RINGS_TILT_X = -0.95;
 const RINGS_TILT_Y = -0.25;
+const MUSIC_RINGS_TILT_Y = 0.25;
 
 // Qué tan avanzado va el scroll sobre el Hero: 0 arriba del todo, 1 cuando ya salió.
 function useScrollRef() {
@@ -237,7 +238,7 @@ function Rings({ pointer, mix }) {
     // Orientación fija: los anillos no giran sobre su propio eje.
     const g = group.current;
     g.rotation.x = RINGS_TILT_X;
-    g.rotation.y = RINGS_TILT_Y;
+    g.rotation.y = MUSIC_RINGS_TILT_Y;
 
     // Transición: los anillos nacen del centro hacia afuera, uno tras otro.
     const m = mix.current;

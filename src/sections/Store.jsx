@@ -1,18 +1,64 @@
 const products = [
-  { number: "01", type: "SAMPLE COLLECTION", name: "Dark Matter", detail: "Percussion / Textures / One-shots", status: "IN DEVELOPMENT", bars: [18,42,26,70,34,86,45,28,62,38,78,24,52,90,32,58,22,72,40,64,30,84,46,26] },
-  { number: "02", type: "SYNTH PRESETS", name: "Organic Motion", detail: "Bass / Modulation / Atmospheres", status: "IN DEVELOPMENT", bars: [70,35,54,22,82,42,66,30,92,48,26,74,38,58,20,86,44,68,32,78,24,56,40,88] },
-  { number: "03", type: "PRODUCTION TOOLS", name: "Rhythm Studies", detail: "Grooves / MIDI / Sequences", status: "IN DEVELOPMENT", bars: [24,60,34,76,28,52,88,40,66,22,72,46,92,32,58,26,80,38,64,20,74,44,86,30] },
+  { number: "01", type: "SAMPLE COLLECTION", name: "Dark Matter", detail: "Percussion / Textures / One-shots", status: "IN DEVELOPMENT" },
+  { number: "02", type: "SYNTH PRESETS", name: "Organic Motion", detail: "Bass / Modulation / Atmospheres", status: "IN DEVELOPMENT" },
+  { number: "03", type: "PRODUCTION TOOLS", name: "Rhythm Studies", detail: "Grooves / MIDI / Sequences", status: "IN DEVELOPMENT" },
 ];
 
 function ProductArtwork({ product }) {
+  const handlePointerMove = (event) => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    event.currentTarget.style.setProperty("--pointer-x", (x * 10).toFixed(2) + "deg");
+    event.currentTarget.style.setProperty("--pointer-y", (y * -10).toFixed(2) + "deg");
+  };
+
+  const resetPointer = (event) => {
+    event.currentTarget.style.setProperty("--pointer-x", "0deg");
+    event.currentTarget.style.setProperty("--pointer-y", "0deg");
+  };
+
   return (
-    <div className="store-artwork">
-      <span className="store-artwork__index">{product.number} / SOUND OBJECT</span>
-      <div className="store-artwork__orb" aria-hidden="true" />
-      <div className="store-waveform" aria-hidden="true">
-        {product.bars.map((height, index) => <i key={index} style={{ height: height + "%" }} />)}
+    <div
+      className={`store-artwork store-artwork--${product.number}`}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
+    >
+      <span className="store-artwork__index">{product.number} / 03</span>
+
+      <div className={`store-artwork__scene store-artwork__scene--${product.number}`} aria-hidden="true">
+        {product.number === "01" && (
+          <div className="matter-object">
+            <span className="matter-object__halo" />
+            <span className="matter-object__ring matter-object__ring--one" />
+            <span className="matter-object__ring matter-object__ring--two" />
+            <span className="matter-object__core" />
+            <span className="matter-object__highlight" />
+          </div>
+        )}
+
+        {product.number === "02" && (
+          <div className="motion-object">
+            <span className="motion-ribbon motion-ribbon--one" />
+            <span className="motion-ribbon motion-ribbon--two" />
+            <span className="motion-ribbon motion-ribbon--three" />
+            <span className="motion-object__core" />
+          </div>
+        )}
+
+        {product.number === "03" && (
+          <div className="rhythm-object">
+            <span className="rhythm-disc rhythm-disc--one" />
+            <span className="rhythm-disc rhythm-disc--two" />
+            <span className="rhythm-disc rhythm-disc--three" />
+            <span className="rhythm-object__axis" />
+            <span className="rhythm-object__core" />
+          </div>
+        )}
       </div>
+
       <span className="store-artwork__type">{product.type}</span>
+      <span className="store-artwork__coordinate">TSL / OBJECT STUDY</span>
     </div>
   );
 }
@@ -29,7 +75,7 @@ export default function Store() {
       </div>
       <div className="store-grid">
         {products.map((product) => (
-          <article className="store-card" key={product.number}>
+          <article className={`store-card store-card--${product.number}`} key={product.number}>
             <ProductArtwork product={product} />
             <div className="store-card__meta">
               <div>

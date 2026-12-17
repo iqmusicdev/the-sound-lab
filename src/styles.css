@@ -136,9 +136,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
 
-:root {
-  --bg: #0b0b0b;
-}
 
 html,
 body,

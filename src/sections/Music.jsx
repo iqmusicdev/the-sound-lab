@@ -1,3 +1,7 @@
+import { lazy, Suspense } from "react";
+
+const RingsCanvas = lazy(() => import("../components/SculptureCanvas.jsx").then((module) => ({ default: module.RingsCanvas })));
+
 const SPOTIFY_ARTIST_URL = "https://open.spotify.com/artist/0YVquC9RaJLYFNmlJFzkTV";
 const SPOTIFY_EMBED_URL = "https://open.spotify.com/embed/artist/0YVquC9RaJLYFNmlJFzkTV?utm_source=generator&theme=0";
 
@@ -10,13 +14,18 @@ export default function Music() {
       </div>
 
       <div className="music-content">
-        <div className="music-intro">
+        <div className="music-visual-column">
+          <div className="music-intro">
           <p className="music-eyebrow">LISTENING ROOM / SPOTIFY</p>
           <h2>Sound in <span>Motion.</span></h2>
           <p className="music-description">
             A selection of sounds, rhythms and ideas. Listen here or continue
             the experience on Spotify.
           </p>
+          </div>
+          <div className="music-rings-stage" aria-label="Animated frequency rings">
+            <Suspense fallback={<div className="music-rings-loading" /> }><RingsCanvas /></Suspense>
+          </div>
         </div>
 
         <div className="spotify-player">

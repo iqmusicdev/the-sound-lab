@@ -1,0 +1,91 @@
+diff --git a/src/components/SculptureCanvas.jsx b/src/components/SculptureCanvas.jsx
+index fca0fdf..c4df4cb 100644
+--- a/src/components/SculptureCanvas.jsx
++++ b/src/components/SculptureCanvas.jsx
+@@ -168,6 +168,8 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
+     u.uFade.value = 1 - 0.8 * e; // se oscurece mientras se aplana, sin destello blanco
+     const w = wrap.current;
+     w.visible = m < 0.55;
++    // La escultura se desplaza suavemente hacia el cursor.
++    w.position.set(reduceMotion ? 0 : pointer.current.x * 0.5, reduceMotion ? 0 : -pointer.current.y * 0.35, 0);
+     w.rotation.set(RINGS_TILT_X * e, RINGS_TILT_Y * e, 0);
+     const beat = 1 + s.level * 0.08;
+     w.scale.set((1 + 0.2 * e) * beat, (1 + 0.2 * e) * beat, Math.max(1 - e, 0.001) * beat);
+@@ -316,12 +318,40 @@ export default function SculptureCanvas({ pointer, onReady, frequency = 420, amp
+ }
+ 
+ // Escena independiente para reutilizar los anillos fuera del Hero.
++// Suaviza el movimiento del cursor antes de que lo lean los anillos.
++function FollowPointer({ target, pointer }) {
++  useFrame((_, delta) => {
++    const k = smooth(8, Math.min(delta, 0.05));
++    const p = pointer.current;
++    p.x += (target.current.x - p.x) * k;
++    p.y += (target.current.y - p.y) * k;
++    p.active = target.current.active;
++  });
++  return null;
++}
++
+ export function RingsCanvas() {
+   const pointer = useRef({ x: 0, y: 0, active: false });
++  const target = useRef({ x: 0, y: 0, active: false });
++  const reduceMotion = useReduceMotion();
++
++  const onMove = (event) => {
++    if (reduceMotion) return;
++    const bounds = event.currentTarget.getBoundingClientRect();
++    target.current = {
++      x: (event.clientX - bounds.left) / bounds.width - 0.5,
++      y: (event.clientY - bounds.top) / bounds.height - 0.5,
++      active: true,
++    };
++  };
++  const onLeave = () => {
++    target.current = { x: 0, y: 0, active: false };
++  };
+   const mix = useRef(1);
+   return (
+-    <div className="music-rings-canvas">
++    <div className="music-rings-canvas" onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave}>
+       <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 7], fov: 35 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
++        <FollowPointer target={target} pointer={pointer} />
+         <Floating>
+           <Rings pointer={pointer} mix={mix} />
+         </Floating>
+diff --git a/src/lib/cymaticShaders.js b/src/lib/cymaticShaders.js
+index 9349133..c23b8b9 100644
+--- a/src/lib/cymaticShaders.js
++++ b/src/lib/cymaticShaders.js
+@@ -33,10 +33,14 @@ float field(vec3 d) {
+ 
+   // Pulso de resonancia discreto para que la superficie respire, no bombee.
+   float pulse = sin(uTime * 0.48 + uFrequency * 8.0) * 0.045;
+-  float disturbance = pow(max(dot(d, normalize(uPointerDir)), 0.0), 8.0) * uPresence * 0.12;
+   // Ruido blanco: rizado fino y rápido sobre la superficie.
+   float grain = sin(d.x * 23.0 + uTime * 9.0) * sin(d.y * 27.0 - uTime * 11.0) * sin(d.z * 25.0 + uTime * 7.0);
+-  return grain * uNoise * 0.065 + pattern * uAmplitude * 0.19 + (pulse + organicMotion) * uAmplitude + disturbance;
++  return grain * uNoise * 0.065 + pattern * uAmplitude * 0.19 + (pulse + organicMotion) * uAmplitude;
++}
++
++// Bulto hacia el cursor. Va aparte de uShape para que también responda la esfera.
++float poke(vec3 d) {
++  return pow(max(dot(d, normalize(uPointerDir)), 0.0), 6.0) * uPresence * 0.2;
+ }
+ 
+ void main() {
+@@ -45,11 +49,11 @@ void main() {
+   vec3 tangent = normalize(cross(up, d));
+   vec3 bitangent = cross(d, tangent);
+   float e = 0.012;
+-  vec3 p0 = d * (1.0 + field(d) * uShape);
++  vec3 p0 = d * (1.0 + field(d) * uShape + poke(d));
+   vec3 d1 = normalize(d + tangent * e);
+   vec3 d2 = normalize(d + bitangent * e);
+-  vec3 p1 = d1 * (1.0 + field(d1) * uShape);
+-  vec3 p2 = d2 * (1.0 + field(d2) * uShape);
++  vec3 p1 = d1 * (1.0 + field(d1) * uShape + poke(d1));
++  vec3 p2 = d2 * (1.0 + field(d2) * uShape + poke(d2));
+   vec3 n = normalize(cross(p1 - p0, p2 - p0));
+   if (dot(n, d) < 0.0) n = -n;
+   vec4 mv = modelViewMatrix * vec4(p0, 1.0);

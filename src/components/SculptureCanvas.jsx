@@ -266,12 +266,12 @@ function Rings({ pointer, mix }) {
 // ---------------------------------------------------------------------------
 const TRANSITION_SECONDS = 1.3;
 
-function Sculpture({ pointer, variant, frequency, amplitude }) {
+function Sculpture({ pointer, frequency, amplitude }) {
   const reduceMotion = useReduceMotion();
-  const mix = useRef(variant === "rings" ? 1 : 0);
+  const mix = useRef(0);
 
   useFrame((_, delta) => {
-    const target = variant === "rings" ? 1 : 0;
+    const target = 0;
     const dt = Math.min(delta, 0.05);
     if (reduceMotion) {
       mix.current = target; // sin animación: cambio directo
@@ -286,12 +286,11 @@ function Sculpture({ pointer, variant, frequency, amplitude }) {
   return (
     <Floating>
       <Liquid pointer={pointer} mix={mix} frequency={frequency} amplitude={amplitude} />
-      <Rings pointer={pointer} mix={mix} />
     </Floating>
   );
 }
 
-export default function SculptureCanvas({ pointer, onReady, variant = "liquid", frequency = 420, amplitude = 0.65 }) {
+export default function SculptureCanvas({ pointer, onReady, frequency = 420, amplitude = 0.65 }) {
   return (
     <div className="stage-canvas">
       <Canvas
@@ -300,7 +299,22 @@ export default function SculptureCanvas({ pointer, onReady, variant = "liquid", 
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={onReady}
       >
-        <Sculpture pointer={pointer} variant={variant} frequency={frequency} amplitude={amplitude} />
+        <Sculpture pointer={pointer} frequency={frequency} amplitude={amplitude} />
+      </Canvas>
+    </div>
+  );
+}
+
+// Escena independiente para reutilizar los anillos fuera del Hero.
+export function RingsCanvas() {
+  const pointer = useRef({ x: 0, y: 0, active: false });
+  const mix = useRef(1);
+  return (
+    <div className="music-rings-canvas">
+      <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 7], fov: 35 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
+        <Floating>
+          <Rings pointer={pointer} mix={mix} />
+        </Floating>
       </Canvas>
     </div>
   );

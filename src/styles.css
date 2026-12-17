@@ -649,7 +649,7 @@ main > section,
   position: relative;
   width: min(100%, 510px);
   height: clamp(270px, 34vw, 410px);
-  margin: -4px auto 0;
+  margin: -20px auto 0;
 }
 .music-rings-canvas { position: absolute; inset: 0; }
 .music-rings-canvas canvas { display: block; width: 100%; height: 100%; }

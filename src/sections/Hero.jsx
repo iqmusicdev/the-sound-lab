@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import SceneBoundary from "../components/SceneBoundary.jsx";
 import CymaticControls from "../components/CymaticControls.jsx";
+import HeroBackground from "../components/HeroBackground.jsx";
 
 const SculptureCanvas = lazy(() => import("../components/SculptureCanvas.jsx"));
 
@@ -88,6 +89,7 @@ export default function Hero() {
 
   return (
     <section className="hero section-wrap" id="home">
+      <HeroBackground />
       <div className="hero-copy">
         <p className="eyebrow"><span className="status-dot" /> MUSIC PRODUCER & CREATIVE DEVELOPER</p>
         <h1>Exploring the<br />space between<br /><span>Sound &amp; Design.</span></h1>

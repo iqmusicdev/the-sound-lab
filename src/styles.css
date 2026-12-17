@@ -709,3 +709,27 @@ main > section,
   .music-rings-stage { width: min(100%, 520px); height: 300px; }
   .spotify-player { max-width: 650px; }
 }
+
+/* ---------- Hero: fondo de arena ---------- */
+main { overflow-x: clip; }
+.hero.section-wrap { isolation: isolate; }
+.hero-background {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  z-index: -1;
+  pointer-events: none;
+  opacity: .5; /* súbelo o bájalo para dar más o menos presencia */
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+.hero-background video,
+.hero-background img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

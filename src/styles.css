@@ -689,56 +689,43 @@ main { overflow-x: clip; }
 }
 
 
-/* Music — localized vapor/audio test, confined to the Spotify card corner */
-.spotify-player { position: relative; }
-.smoke-audio-test__canvas {
-  position: absolute;
-  z-index: 2;
-  right: 12px;
-  bottom: 38px;
-  width: 132px;
-  height: 104px;
-  pointer-events: none;
-  opacity: .9;
+
+/* Music section — expanded, balanced composition */
+.music-section {
+  width: 100%;
+  min-height: 100vh;
+  padding: clamp(150px, 13vh, 190px) clamp(28px, 6vw, 96px) clamp(110px, 10vh, 150px);
 }
-.smoke-audio-test__button {
-  position: absolute;
-  z-index: 3;
-  left: 16px;
-  bottom: 45px;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 9px;
-  border: 1px solid rgba(230,230,225,.18);
-  border-radius: 999px;
-  color: rgba(235,235,230,.68);
-  background: rgba(10,10,10,.76);
-  font: 7px var(--mono);
-  letter-spacing: .12em;
-  cursor: pointer;
-  transition: color .2s ease, border-color .2s ease, background .2s ease;
+.music-content {
+  width: min(1440px, 100%);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(48px, 7vw, 120px);
 }
-.smoke-audio-test__button:hover {
-  color: #f2f2ef;
-  border-color: rgba(230,230,225,.42);
-  background: rgba(10,10,10,.92);
+.music-visual-column { align-items: flex-start; }
+.music-visual-column .music-intro { max-width: 560px; }
+.music-intro h2 {
+  font-size: clamp(58px, 7vw, 92px);
+  line-height: .96;
 }
-.smoke-audio-test__indicator {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #777;
-  box-shadow: 0 0 7px rgba(220,220,215,.25);
+.music-description { max-width: 390px; }
+.music-rings-stage {
+  width: min(100%, 600px);
+  height: clamp(320px, 37vw, 480px);
+  margin: -12px auto 0;
 }
-.smoke-audio-test__indicator.is-playing {
-  background: #e8e8e2;
-  box-shadow: 0 0 9px rgba(240,240,235,.75);
+.spotify-player { max-width: 680px; }
+@media (max-width: 900px) {
+  .music-section { padding: 135px 5vw 105px; }
+  .music-content { grid-template-columns: 1fr; gap: 42px; }
+  .music-visual-column { align-items: center; text-align: center; }
+  .music-visual-column .music-intro { max-width: 600px; }
+  .music-intro h2 { font-size: clamp(58px, 9vw, 86px); }
+  .music-description { margin-inline: auto; }
+  .music-rings-stage { width: min(100%, 600px); height: clamp(300px, 48vw, 420px); }
+  .spotify-player { max-width: 680px; }
 }
 @media (max-width: 600px) {
-  .smoke-audio-test__canvas { right: 7px; bottom: 38px; width: 108px; height: 88px; }
-  .smoke-audio-test__button { left: 12px; bottom: 45px; font-size: 6px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .smoke-audio-test__canvas { opacity: .55; }
+  .music-section { padding: 125px 5vw 100px; }
+  .music-intro h2 { font-size: clamp(52px, 13vw, 76px); }
+  .music-rings-stage { height: 280px; }
 }

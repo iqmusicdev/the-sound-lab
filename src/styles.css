@@ -709,3 +709,58 @@ main > section,
   .music-rings-stage { width: min(100%, 520px); height: 300px; }
   .spotify-player { max-width: 650px; }
 }
+
+
+/* Music — wider composition aligned to the Hero content grid */
+.music-section {
+  min-height: 760px;
+  padding: 145px 0 105px;
+}
+.music-content {
+  width: min(1180px, 88%);
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(42px, 6vw, 88px);
+  align-items: center;
+}
+.music-visual-column {
+  align-items: flex-start;
+  justify-content: center;
+}
+.music-visual-column .music-intro {
+  max-width: 470px;
+  text-align: left;
+}
+.music-intro h2 {
+  font-size: clamp(48px, 5.2vw, 68px);
+  line-height: 1;
+}
+.music-description { max-width: 360px; }
+.music-rings-stage {
+  width: 100%;
+  max-width: 560px;
+  height: clamp(300px, 32vw, 390px);
+  margin: 4px 0 0;
+}
+.spotify-player {
+  width: 100%;
+  max-width: 560px;
+  justify-self: end;
+}
+@media (max-width: 900px) {
+  .music-section { padding: 125px 0 100px; }
+  .music-content {
+    width: min(680px, 88%);
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .music-visual-column { align-items: flex-start; text-align: left; }
+  .music-visual-column .music-intro { text-align: left; }
+  .music-description { margin-inline: 0; }
+  .music-rings-stage { width: 100%; height: 300px; margin-top: 0; }
+  .spotify-player { max-width: none; justify-self: stretch; }
+}
+@media (max-width: 600px) {
+  .music-content { width: 90%; }
+  .music-intro h2 { font-size: clamp(44px, 11vw, 58px); }
+}

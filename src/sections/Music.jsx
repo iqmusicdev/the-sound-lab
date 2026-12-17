@@ -1,5 +1,4 @@
 import { lazy, Suspense } from "react";
-import SmokeAudioTest from "../components/SmokeAudioTest.jsx";
 
 const RingsCanvas = lazy(() => import("../components/SculptureCanvas.jsx").then((module) => ({ default: module.RingsCanvas })));
 
@@ -30,7 +29,6 @@ export default function Music() {
         </div>
 
         <div className="spotify-player">
-          <SmokeAudioTest />
           <div className="spotify-player__topline">
             <span>NOW PLAYING</span>
             <span>01 / ARTIST RADIO</span>

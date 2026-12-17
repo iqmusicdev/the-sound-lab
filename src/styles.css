@@ -733,3 +733,246 @@ main { overflow-x: clip; }
   object-fit: cover;
   display: block;
 }
+
+
+/* Store — three distinct dimensional sound objects */
+.store-grid {
+  perspective: 1400px;
+  gap: clamp(18px, 2vw, 30px);
+}
+.store-card {
+  perspective: 1100px;
+}
+.store-artwork {
+  --pointer-x: 0deg;
+  --pointer-y: 0deg;
+  height: clamp(270px, 29vw, 390px);
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(255,255,255,.075), transparent 53%),
+    linear-gradient(145deg, #151515, #0b0b0b 72%);
+  border: 1px solid #292929;
+  transform-style: preserve-3d;
+  transition: border-color .45s ease, background .45s ease;
+}
+.store-artwork::before,
+.store-artwork::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.store-artwork::before {
+  width: 68%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(255,255,255,.045);
+  transform: translateZ(-35px);
+}
+.store-artwork::after {
+  inset: 0;
+  border-radius: 0;
+  background: linear-gradient(125deg, transparent 30%, rgba(255,255,255,.035) 50%, transparent 68%);
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.store-card:hover .store-artwork { border-color: #555; }
+.store-card:hover .store-artwork::after { opacity: 1; }
+.store-artwork__index,
+.store-artwork__type,
+.store-artwork__coordinate {
+  z-index: 5;
+  color: #777;
+  font: 8px var(--mono);
+  letter-spacing: .16em;
+}
+.store-artwork__index { top: 17px; left: 17px; }
+.store-artwork__type { bottom: 16px; left: 17px; }
+.store-artwork__coordinate { position: absolute; right: 17px; bottom: 16px; }
+.store-artwork__scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 900px;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+.store-artwork__scene > div {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--pointer-y)) rotateY(var(--pointer-x));
+  transition: transform .22s ease-out;
+}
+.store-card:hover .store-artwork__scene > div {
+  filter: drop-shadow(0 18px 24px rgba(0,0,0,.5));
+}
+
+/* 01 — Dark Matter: a polished core held by two orbital planes */
+.matter-object {
+  width: clamp(145px, 16vw, 205px);
+  aspect-ratio: 1;
+  animation: matter-drift 8s ease-in-out infinite;
+}
+.matter-object__core {
+  position: absolute;
+  inset: 19%;
+  border-radius: 48% 52% 44% 56%;
+  background:
+    radial-gradient(ellipse at 31% 23%, #fff 0, #d5d5d1 4%, #777 12%, #292929 33%, #111 61%, #030303 78%);
+  box-shadow:
+    inset -18px -22px 30px #030303,
+    inset 8px 7px 16px rgba(255,255,255,.7),
+    0 0 48px rgba(255,255,255,.12);
+  transform: translateZ(34px) rotate(-24deg);
+}
+.matter-object__highlight {
+  position: absolute;
+  z-index: 3;
+  inset: 23% 31% 55% 29%;
+  border-radius: 50%;
+  background: rgba(255,255,255,.72);
+  filter: blur(12px);
+  transform: translateZ(57px) rotate(-28deg);
+}
+.matter-object__halo {
+  position: absolute;
+  inset: 7%;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 50%;
+  transform: translateZ(-28px) scaleY(.62);
+}
+.matter-object__ring {
+  position: absolute;
+  inset: 4% -9%;
+  border: 1px solid rgba(225,225,220,.78);
+  border-left-color: rgba(255,255,255,.12);
+  border-right-color: rgba(255,255,255,.32);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255,255,255,.08);
+}
+.matter-object__ring--one { transform: rotateY(66deg) rotateX(24deg) translateZ(12px); }
+.matter-object__ring--two {
+  inset: 12% -17%;
+  border-color: rgba(180,180,175,.42);
+  transform: rotateY(-58deg) rotateX(58deg) rotateZ(35deg) translateZ(-12px);
+}
+
+/* 02 — Organic Motion: three interwoven liquid-metal ribbons */
+.motion-object {
+  width: clamp(160px, 18vw, 230px);
+  height: clamp(155px, 17vw, 215px);
+  animation: motion-float 10s ease-in-out infinite;
+}
+.motion-ribbon {
+  position: absolute;
+  inset: 12% 4%;
+  border: 13px solid transparent;
+  border-top-color: #e7e7e2;
+  border-left-color: #6c6c69;
+  border-bottom-color: #292929;
+  border-radius: 48% 52% 42% 58%;
+  filter: drop-shadow(0 7px 5px rgba(0,0,0,.8)) drop-shadow(0 0 5px rgba(255,255,255,.18));
+  background: linear-gradient(145deg, rgba(255,255,255,.16), transparent 38%, rgba(0,0,0,.65));
+}
+.motion-ribbon--one { transform: rotateX(63deg) rotateZ(-28deg) translateZ(26px); }
+.motion-ribbon--two {
+  inset: 4% 14%;
+  border-width: 10px;
+  border-top-color: #f4f4ef;
+  border-right-color: #777;
+  border-bottom-color: #171717;
+  transform: rotateY(61deg) rotateZ(48deg) translateZ(-8px);
+}
+.motion-ribbon--three {
+  inset: 17% -2%;
+  border-width: 8px;
+  border-top-color: #888;
+  border-left-color: #eee;
+  border-bottom-color: #202020;
+  transform: rotateX(-58deg) rotateZ(68deg) translateZ(12px);
+}
+.motion-object__core {
+  position: absolute;
+  inset: 39%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff, #777 16%, #171717 58%, #030303 78%);
+  box-shadow: 0 0 32px rgba(255,255,255,.15), inset -8px -8px 12px #000;
+  transform: translateZ(42px);
+}
+
+/* 03 — Rhythm Studies: stacked, offset discs and a central axis */
+.rhythm-object {
+  width: clamp(155px, 17vw, 215px);
+  aspect-ratio: 1;
+  animation: rhythm-turn 18s linear infinite;
+}
+.rhythm-disc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 82%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, transparent 0 7px, rgba(255,255,255,.25) 8px 9px, transparent 10px 15px),
+    conic-gradient(from 20deg, #111, #bdbdb8 12%, #252525 25%, #777 37%, #090909 53%, #aaa 67%, #171717 83%, #777);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.55), 0 16px 25px rgba(0,0,0,.6);
+}
+.rhythm-disc--one { transform: translate(-50%,-50%) rotateX(68deg) rotateZ(0deg) translateZ(28px); }
+.rhythm-disc--two {
+  width: 68%;
+  background: repeating-radial-gradient(circle, #151515 0 5px, #888 6px 7px, #252525 8px 12px);
+  transform: translate(-50%,-50%) rotateX(68deg) rotateZ(35deg) translateZ(2px);
+}
+.rhythm-disc--three {
+  width: 48%;
+  background: repeating-conic-gradient(#aaa 0deg 2deg, #181818 3deg 12deg);
+  transform: translate(-50%,-50%) rotateX(68deg) rotateZ(-22deg) translateZ(-24px);
+}
+.rhythm-object__axis {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  width: 2px;
+  height: 82%;
+  background: linear-gradient(transparent, #eee 25%, #555 70%, transparent);
+  transform: translateX(-50%) translateZ(45px);
+}
+.rhythm-object__core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff, #777 35%, #080808 75%);
+  box-shadow: 0 0 18px rgba(255,255,255,.35);
+  transform: translate(-50%,-50%) translateZ(50px);
+}
+
+.store-card__meta { padding-top: 22px; }
+.store-card__meta h3 { transition: color .3s ease, transform .3s ease; }
+.store-card:hover .store-card__meta h3 { color: #fff; transform: translateX(3px); }
+.store-card__arrow { transition: transform .3s ease; }
+.store-card:hover .store-card__arrow { transform: translate(3px,-3px); }
+@keyframes matter-drift {
+  0%,100% { transform: translateY(0) rotateZ(-5deg); }
+  50% { transform: translateY(-10px) rotateZ(5deg); }
+}
+@keyframes motion-float {
+  0%,100% { transform: translateY(3px) rotateZ(-4deg); }
+  50% { transform: translateY(-9px) rotateZ(4deg); }
+}
+@keyframes rhythm-turn { to { transform: rotateZ(360deg); } }
+
+@media (max-width: 760px) {
+  .store-artwork { height: 330px; }
+  .matter-object { width: 185px; }
+  .motion-object { width: 205px; height: 195px; }
+  .rhythm-object { width: 190px; }
+  .store-artwork__coordinate { font-size: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .matter-object, .motion-object, .rhythm-object { animation: none !important; }
+  .store-artwork__scene > div { transition: none !important; }
+}

@@ -13,7 +13,6 @@ const formatAxis = (n) => (n >= 0 ? "+" : "-") + Math.abs(n).toFixed(2);
 export default function Hero() {
   const stageRef = useRef(null);
   const readoutRef = useRef(null);
-  const [variant, setVariant] = useState("liquid");
   const [frequency, setFrequency] = useState(256);
   const [amplitude, setAmplitude] = useState(0.65);
 
@@ -113,7 +112,7 @@ export default function Hero() {
 
           <SceneBoundary>
             <Suspense fallback={null}>
-              <SculptureCanvas variant={variant} pointer={pointer} frequency={frequency} amplitude={amplitude} />
+              <SculptureCanvas pointer={pointer} frequency={frequency} amplitude={amplitude} />
             </Suspense>
           </SceneBoundary>
 
@@ -132,10 +131,6 @@ export default function Hero() {
           onAmplitudeChange={setAmplitude}
         />
 
-        <div className="stage-switch" role="group" aria-label="Sculpture form">
-          <button type="button" aria-pressed={variant === "liquid"} className={variant === "liquid" ? "on" : ""} onClick={() => setVariant("liquid")}>RESONANCE</button>
-          <button type="button" aria-pressed={variant === "rings"} className={variant === "rings" ? "on" : ""} onClick={() => setVariant("rings")}>RINGS</button>
-        </div>
       </div>
 
       <div className="hero-meta">

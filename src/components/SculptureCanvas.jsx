@@ -109,10 +109,10 @@ function Floating({ children }) {
 // ---------------------------------------------------------------------------
 // Opción A: superficie líquida
 // ---------------------------------------------------------------------------
-function Liquid({ pointer, mix, frequency, amplitude }) {
+function Liquid({ pointer, mix, frequency, amplitude, noise, sound }) {
   const scrollRaw = useScrollRef();
   const reduceMotion = useReduceMotion();
-  const state = useRef({ presence: 0, scroll: 0 });
+  const state = useRef({ presence: 0, scroll: 0, level: 0 });
   const wrap = useRef(null);
   const viewportWidth = useThree((s) => s.viewport.width);
   const fit = Math.min(1, viewportWidth / 3.6);
@@ -128,6 +128,7 @@ function Liquid({ pointer, mix, frequency, amplitude }) {
           uScroll: { value: 0 },
           uFrequency: { value: 0.45 },
           uAmplitude: { value: 0.65 },
+          uNoise: { value: 0 },
           uPointerDir: { value: new Vector3(0, 0, 1) },
           uChrome: { value: new Color(CHROME) },
           uFade: { value: 1 },
@@ -147,7 +148,11 @@ function Liquid({ pointer, mix, frequency, amplitude }) {
 
     u.uTime.value = reduceMotion ? 0 : st.clock.elapsedTime;
     u.uFrequency.value = (frequency - 40) / (880 - 40);
-    u.uAmplitude.value = amplitude;
+    // Con sonido, la energía del audio empuja la amplitud y el tamaño.
+    const level = reduceMotion ? 0 : sound?.current?.level() ?? 0;
+    s.level += (level - s.level) * smooth(14, dt);
+    u.uAmplitude.value = amplitude * (1 - 0.3 * Math.min(1, s.level * 4)) + s.level * 0.9;
+    u.uNoise.value += ((reduceMotion ? 0 : noise) - u.uNoise.value) * smooth(8, dt);
     u.uPresence.value = s.presence;
     u.uScroll.value = reduceMotion ? 0 : s.scroll;
     u.uPointerDir.value.set(pointer.current.x * 2.2, -pointer.current.y * 2.2, 1).normalize();
@@ -160,12 +165,13 @@ function Liquid({ pointer, mix, frequency, amplitude }) {
     const w = wrap.current;
     w.visible = m < 0.55;
     w.rotation.set(RINGS_TILT_X * e, RINGS_TILT_Y * e, 0);
-    w.scale.set(1 + 0.2 * e, 1 + 0.2 * e, Math.max(1 - e, 0.001));
+    const beat = 1 + s.level * 0.08;
+    w.scale.set((1 + 0.2 * e) * beat, (1 + 0.2 * e) * beat, Math.max(1 - e, 0.001) * beat);
   });
 
   return (
     <group ref={wrap}>
-      <group scale={1.45 * fit}>
+      <group scale={1.28 * fit}>
         <mesh material={material}>
           <icosahedronGeometry args={[1, 32]} />
         </mesh>
@@ -266,7 +272,7 @@ function Rings({ pointer, mix }) {
 // ---------------------------------------------------------------------------
 const TRANSITION_SECONDS = 1.3;
 
-function Sculpture({ pointer, frequency, amplitude }) {
+function Sculpture({ pointer, frequency, amplitude, noise, sound }) {
   const reduceMotion = useReduceMotion();
   const mix = useRef(0);
 
@@ -285,12 +291,12 @@ function Sculpture({ pointer, frequency, amplitude }) {
 
   return (
     <Floating>
-      <Liquid pointer={pointer} mix={mix} frequency={frequency} amplitude={amplitude} />
+      <Liquid pointer={pointer} mix={mix} frequency={frequency} amplitude={amplitude} noise={noise} sound={sound} />
     </Floating>
   );
 }
 
-export default function SculptureCanvas({ pointer, onReady, frequency = 420, amplitude = 0.65 }) {
+export default function SculptureCanvas({ pointer, onReady, frequency = 420, amplitude = 0.65, noise = 0, sound }) {
   return (
     <div className="stage-canvas">
       <Canvas
@@ -299,7 +305,7 @@ export default function SculptureCanvas({ pointer, onReady, frequency = 420, amp
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={onReady}
       >
-        <Sculpture pointer={pointer} frequency={frequency} amplitude={amplitude} />
+        <Sculpture pointer={pointer} frequency={frequency} amplitude={amplitude} noise={noise} sound={sound} />
       </Canvas>
     </div>
   );

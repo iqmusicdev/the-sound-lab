@@ -4,6 +4,7 @@ export const CYMATIC_VERT = /* glsl */ `
 uniform float uTime;
 uniform float uFrequency;
 uniform float uAmplitude;
+uniform float uNoise;
 uniform float uPresence;
 uniform float uScroll;
 uniform vec3 uPointerDir;
@@ -32,7 +33,9 @@ float field(vec3 d) {
   // Pulso de resonancia discreto para que la superficie respire, no bombee.
   float pulse = sin(uTime * 0.48 + uFrequency * 8.0) * 0.045;
   float disturbance = pow(max(dot(d, normalize(uPointerDir)), 0.0), 8.0) * uPresence * 0.12;
-  return pattern * uAmplitude * 0.19 + (pulse + organicMotion) * uAmplitude + disturbance;
+  // Ruido blanco: rizado fino y rápido sobre la superficie.
+  float grain = sin(d.x * 23.0 + uTime * 9.0) * sin(d.y * 27.0 - uTime * 11.0) * sin(d.z * 25.0 + uTime * 7.0);
+  return grain * uNoise * 0.065 + pattern * uAmplitude * 0.19 + (pulse + organicMotion) * uAmplitude + disturbance;
 }
 
 void main() {

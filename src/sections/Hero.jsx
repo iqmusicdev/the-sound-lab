@@ -2,12 +2,16 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import SceneBoundary from "../components/SceneBoundary.jsx";
 import CymaticControls from "../components/CymaticControls.jsx";
 import HeroBackground from "../components/HeroBackground.jsx";
+import { createHeroSound } from "../lib/heroSound.js";
 
 const SculptureCanvas = lazy(() => import("../components/SculptureCanvas.jsx"));
 
 const MAX_ROTATE_Y = 24;
 const MAX_ROTATE_X = 18;
 const FOLLOW_SPEED = 8;
+const AMPLITUDE = 1; // deformación de la figura, fija al 100%
+const TRACK_URL = `${import.meta.env.BASE_URL}audio/scape.mp3`;
+const SOUND_MODES = ["off", "tone"];
 
 const formatAxis = (n) => (n >= 0 ? "+" : "-") + Math.abs(n).toFixed(2);
 
@@ -15,7 +19,41 @@ export default function Hero() {
   const stageRef = useRef(null);
   const readoutRef = useRef(null);
   const [frequency, setFrequency] = useState(256);
-  const [amplitude, setAmplitude] = useState(0.65);
+  const [noise, setNoise] = useState(0);
+  const [soundMode, setSoundMode] = useState("off");
+  const soundRef = useRef(null);
+  const sectionRef = useRef(null);
+
+  function changeSound(mode) {
+    soundRef.current ??= createHeroSound(TRACK_URL);
+    soundRef.current.play(mode, frequency); // dentro del clic, requisito de iOS
+    soundRef.current.update(frequency, noise);
+    setSoundMode(mode);
+  }
+
+  useEffect(() => {
+    soundRef.current?.update(frequency, noise);
+  }, [frequency, noise]);
+
+  // Se apaga al salir del Hero (para no sonar encima de Music) o al cambiar de pestaña.
+  useEffect(() => {
+    const off = () => {
+      soundRef.current?.play("off");
+      setSoundMode("off");
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) off();
+    });
+    observer.observe(sectionRef.current);
+    const onHide = () => document.hidden && off();
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onHide);
+      soundRef.current?.dispose();
+      soundRef.current = null;
+    };
+  }, []);
 
   // target: hacia dónde apunta el cursor. pointer: valor suavizado, compartido con la escena 3D.
   const target = useRef({ x: 0, y: 0 });
@@ -88,7 +126,7 @@ export default function Hero() {
   }, []);
 
   return (
-    <section className="hero section-wrap" id="home">
+    <section ref={sectionRef} className="hero section-wrap" id="home">
       <HeroBackground />
       <div className="hero-copy">
         <p className="eyebrow"><span className="status-dot" /> MUSIC PRODUCER & CREATIVE DEVELOPER</p>
@@ -114,7 +152,7 @@ export default function Hero() {
 
           <SceneBoundary>
             <Suspense fallback={null}>
-              <SculptureCanvas pointer={pointer} frequency={frequency} amplitude={amplitude} />
+              <SculptureCanvas pointer={pointer} frequency={frequency} amplitude={AMPLITUDE} noise={soundMode === "off" ? 0 : noise} sound={soundRef} />
             </Suspense>
           </SceneBoundary>
 
@@ -128,10 +166,24 @@ export default function Hero() {
 
         <CymaticControls
           frequency={frequency}
-          amplitude={amplitude}
+          noise={noise}
           onFrequencyChange={setFrequency}
-          onAmplitudeChange={setAmplitude}
+          onNoiseChange={setNoise}
         />
+
+        <div className="stage-switch" role="group" aria-label="Sound source">
+          {SOUND_MODES.map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={soundMode === mode ? "on" : ""}
+              aria-pressed={soundMode === mode}
+              onClick={() => changeSound(mode)}
+            >
+              {mode.toUpperCase()}
+            </button>
+          ))}
+        </div>
 
       </div>
 

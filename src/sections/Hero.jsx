@@ -152,7 +152,7 @@ export default function Hero() {
 
           <SceneBoundary>
             <Suspense fallback={null}>
-              <SculptureCanvas pointer={pointer} frequency={frequency} amplitude={AMPLITUDE} noise={soundMode === "off" ? 0 : noise} sound={soundRef} />
+              <SculptureCanvas pointer={pointer} frequency={frequency} amplitude={AMPLITUDE} noise={soundMode === "off" ? 0 : noise} sound={soundRef} active={soundMode !== "off"} />
             </Suspense>
           </SceneBoundary>
 

@@ -109,7 +109,7 @@ function Floating({ children }) {
 // ---------------------------------------------------------------------------
 // Opción A: superficie líquida
 // ---------------------------------------------------------------------------
-function Liquid({ pointer, mix, frequency, amplitude, noise, sound }) {
+function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
   const scrollRaw = useScrollRef();
   const reduceMotion = useReduceMotion();
   const state = useRef({ presence: 0, scroll: 0, level: 0 });
@@ -129,6 +129,7 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound }) {
           uFrequency: { value: 0.45 },
           uAmplitude: { value: 0.65 },
           uNoise: { value: 0 },
+          uShape: { value: 0 },
           uPointerDir: { value: new Vector3(0, 0, 1) },
           uChrome: { value: new Color(CHROME) },
           uFade: { value: 1 },
@@ -153,6 +154,9 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound }) {
     s.level += (level - s.level) * smooth(14, dt);
     u.uAmplitude.value = amplitude * (1 - 0.3 * Math.min(1, s.level * 4)) + s.level * 0.9;
     u.uNoise.value += ((reduceMotion ? 0 : noise) - u.uNoise.value) * smooth(8, dt);
+    // 0 = esfera perfecta (sonido apagado), 1 = figura cimática.
+    const shape = active ? 1 : 0;
+    u.uShape.value = reduceMotion ? shape : u.uShape.value + (shape - u.uShape.value) * smooth(4, dt);
     u.uPresence.value = s.presence;
     u.uScroll.value = reduceMotion ? 0 : s.scroll;
     u.uPointerDir.value.set(pointer.current.x * 2.2, -pointer.current.y * 2.2, 1).normalize();
@@ -272,7 +276,7 @@ function Rings({ pointer, mix }) {
 // ---------------------------------------------------------------------------
 const TRANSITION_SECONDS = 1.3;
 
-function Sculpture({ pointer, frequency, amplitude, noise, sound }) {
+function Sculpture({ pointer, frequency, amplitude, noise, sound, active }) {
   const reduceMotion = useReduceMotion();
   const mix = useRef(0);
 
@@ -291,12 +295,12 @@ function Sculpture({ pointer, frequency, amplitude, noise, sound }) {
 
   return (
     <Floating>
-      <Liquid pointer={pointer} mix={mix} frequency={frequency} amplitude={amplitude} noise={noise} sound={sound} />
+      <Liquid pointer={pointer} mix={mix} frequency={frequency} amplitude={amplitude} noise={noise} sound={sound} active={active} />
     </Floating>
   );
 }
 
-export default function SculptureCanvas({ pointer, onReady, frequency = 420, amplitude = 0.65, noise = 0, sound }) {
+export default function SculptureCanvas({ pointer, onReady, frequency = 420, amplitude = 0.65, noise = 0, sound, active = false }) {
   return (
     <div className="stage-canvas">
       <Canvas
@@ -305,7 +309,7 @@ export default function SculptureCanvas({ pointer, onReady, frequency = 420, amp
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={onReady}
       >
-        <Sculpture pointer={pointer} frequency={frequency} amplitude={amplitude} noise={noise} sound={sound} />
+        <Sculpture pointer={pointer} frequency={frequency} amplitude={amplitude} noise={noise} sound={sound} active={active} />
       </Canvas>
     </div>
   );

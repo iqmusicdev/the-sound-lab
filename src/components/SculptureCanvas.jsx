@@ -168,6 +168,8 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
     u.uFade.value = 1 - 0.8 * e; // se oscurece mientras se aplana, sin destello blanco
     const w = wrap.current;
     w.visible = m < 0.55;
+    // La escultura se desplaza suavemente hacia el cursor.
+    w.position.set(reduceMotion ? 0 : pointer.current.x * 0.5, reduceMotion ? 0 : -pointer.current.y * 0.35, 0);
     w.rotation.set(RINGS_TILT_X * e, RINGS_TILT_Y * e, 0);
     const beat = 1 + s.level * 0.08;
     w.scale.set((1 + 0.2 * e) * beat, (1 + 0.2 * e) * beat, Math.max(1 - e, 0.001) * beat);
@@ -316,12 +318,40 @@ export default function SculptureCanvas({ pointer, onReady, frequency = 420, amp
 }
 
 // Escena independiente para reutilizar los anillos fuera del Hero.
+// Suaviza el movimiento del cursor antes de que lo lean los anillos.
+function FollowPointer({ target, pointer }) {
+  useFrame((_, delta) => {
+    const k = smooth(8, Math.min(delta, 0.05));
+    const p = pointer.current;
+    p.x += (target.current.x - p.x) * k;
+    p.y += (target.current.y - p.y) * k;
+    p.active = target.current.active;
+  });
+  return null;
+}
+
 export function RingsCanvas() {
   const pointer = useRef({ x: 0, y: 0, active: false });
+  const target = useRef({ x: 0, y: 0, active: false });
+  const reduceMotion = useReduceMotion();
+
+  const onMove = (event) => {
+    if (reduceMotion) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    target.current = {
+      x: (event.clientX - bounds.left) / bounds.width - 0.5,
+      y: (event.clientY - bounds.top) / bounds.height - 0.5,
+      active: true,
+    };
+  };
+  const onLeave = () => {
+    target.current = { x: 0, y: 0, active: false };
+  };
   const mix = useRef(1);
   return (
-    <div className="music-rings-canvas">
+    <div className="music-rings-canvas" onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave}>
       <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 7], fov: 35 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
+        <FollowPointer target={target} pointer={pointer} />
         <Floating>
           <Rings pointer={pointer} mix={mix} />
         </Floating>

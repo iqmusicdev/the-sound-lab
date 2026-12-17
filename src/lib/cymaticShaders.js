@@ -33,10 +33,14 @@ float field(vec3 d) {
 
   // Pulso de resonancia discreto para que la superficie respire, no bombee.
   float pulse = sin(uTime * 0.48 + uFrequency * 8.0) * 0.045;
-  float disturbance = pow(max(dot(d, normalize(uPointerDir)), 0.0), 8.0) * uPresence * 0.12;
   // Ruido blanco: rizado fino y rápido sobre la superficie.
   float grain = sin(d.x * 23.0 + uTime * 9.0) * sin(d.y * 27.0 - uTime * 11.0) * sin(d.z * 25.0 + uTime * 7.0);
-  return grain * uNoise * 0.065 + pattern * uAmplitude * 0.19 + (pulse + organicMotion) * uAmplitude + disturbance;
+  return grain * uNoise * 0.065 + pattern * uAmplitude * 0.19 + (pulse + organicMotion) * uAmplitude;
+}
+
+// Bulto hacia el cursor. Va aparte de uShape para que también responda la esfera.
+float poke(vec3 d) {
+  return pow(max(dot(d, normalize(uPointerDir)), 0.0), 6.0) * uPresence * 0.2;
 }
 
 void main() {
@@ -45,11 +49,11 @@ void main() {
   vec3 tangent = normalize(cross(up, d));
   vec3 bitangent = cross(d, tangent);
   float e = 0.012;
-  vec3 p0 = d * (1.0 + field(d) * uShape);
+  vec3 p0 = d * (1.0 + field(d) * uShape + poke(d));
   vec3 d1 = normalize(d + tangent * e);
   vec3 d2 = normalize(d + bitangent * e);
-  vec3 p1 = d1 * (1.0 + field(d1) * uShape);
-  vec3 p2 = d2 * (1.0 + field(d2) * uShape);
+  vec3 p1 = d1 * (1.0 + field(d1) * uShape + poke(d1));
+  vec3 p2 = d2 * (1.0 + field(d2) * uShape + poke(d2));
   vec3 n = normalize(cross(p1 - p0, p2 - p0));
   if (dot(n, d) < 0.0) n = -n;
   vec4 mv = modelViewMatrix * vec4(p0, 1.0);

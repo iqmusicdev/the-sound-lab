@@ -764,3 +764,61 @@ main > section,
   .music-content { width: 90%; }
   .music-intro h2 { font-size: clamp(44px, 11vw, 58px); }
 }
+
+
+/* Music refinement — give the left visual column more presence */
+.music-content {
+  width: min(1320px, 92%);
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
+  gap: clamp(30px, 4vw, 64px);
+}
+.music-visual-column {
+  width: 100%;
+  min-width: 0;
+}
+.music-visual-column .music-intro {
+  max-width: 590px;
+  width: 100%;
+}
+.music-intro h2 {
+  font-size: clamp(54px, 5.7vw, 76px);
+  letter-spacing: -.078em;
+}
+.music-description {
+  max-width: 420px;
+  font-size: 14px;
+}
+.music-rings-stage {
+  width: 112%;
+  max-width: 680px;
+  height: clamp(360px, 38vw, 490px);
+  margin: -2px 0 0 -4%;
+}
+.music-rings-canvas {
+  transform: scale(1.12);
+  transform-origin: center center;
+}
+.spotify-player {
+  max-width: 540px;
+}
+@media (max-width: 900px) {
+  .music-content {
+    width: min(760px, 90%);
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .music-visual-column .music-intro { max-width: 590px; }
+  .music-intro h2 { font-size: clamp(52px, 9vw, 70px); }
+  .music-rings-stage {
+    width: 100%;
+    max-width: 620px;
+    height: clamp(330px, 55vw, 420px);
+    margin: 0 auto;
+  }
+  .music-rings-canvas { transform: scale(1.08); }
+}
+@media (max-width: 600px) {
+  .music-content { width: 90%; }
+  .music-intro h2 { font-size: clamp(46px, 11vw, 60px); }
+  .music-rings-stage { height: 300px; }
+}

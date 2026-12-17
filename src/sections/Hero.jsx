@@ -91,7 +91,7 @@ export default function Hero() {
     <section className="hero section-wrap" id="home">
       <div className="hero-copy">
         <p className="eyebrow"><span className="status-dot" /> MUSIC PRODUCER & CREATIVE DEVELOPER</p>
-        <h1>Exploring the<br />space between<br /><span>sound & design.</span></h1>
+        <h1>Exploring the<br />space between<br /><span>Sound &amp; Design.</span></h1>
         <p className="hero-description">
           An independent creative space by Andrés Restrepo.
           Exploring sound, digital experiences and visual experimentation.

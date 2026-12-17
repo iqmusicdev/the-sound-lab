@@ -9,8 +9,9 @@ function ProductArtwork({ product }) {
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - 0.5;
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    event.currentTarget.style.setProperty("--pointer-x", (x * 10).toFixed(2) + "deg");
-    event.currentTarget.style.setProperty("--pointer-y", (y * -10).toFixed(2) + "deg");
+    // Smaller rotation keeps the response subtle and controlled.
+    event.currentTarget.style.setProperty("--pointer-x", (x * 5.5).toFixed(2) + "deg");
+    event.currentTarget.style.setProperty("--pointer-y", (y * -5.5).toFixed(2) + "deg");
   };
 
   const resetPointer = (event) => {

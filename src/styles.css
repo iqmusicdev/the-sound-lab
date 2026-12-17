@@ -603,3 +603,82 @@ main > section,
   .store-artwork__orb, .particle-cloud { animation: none !important; }
   .experiment-overlay { animation: none !important; }
 }
+
+
+/* Music — Spotify listening room */
+.music-section {
+  min-height: 100vh;
+  padding: 150px 6vw 105px;
+  display: flex;
+  justify-content: center;
+  background: var(--bg);
+}
+.music-content {
+  width: min(1040px, 100%);
+  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(220px, .72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: clamp(38px, 7vw, 104px);
+}
+.music-intro { max-width: 390px; }
+.music-eyebrow, .spotify-player__topline, .spotify-player__bottom {
+  color: #777;
+  font: 8px var(--mono);
+  letter-spacing: .16em;
+}
+.music-intro h2 {
+  margin: 22px 0 20px;
+  color: #f2f2ef;
+  font-size: clamp(48px, 6.2vw, 78px);
+  line-height: .94;
+  font-weight: 400;
+  letter-spacing: -.075em;
+}
+.music-intro h2 span { color: #777; }
+.music-description {
+  max-width: 300px;
+  color: #929292;
+  font-size: 13px;
+  line-height: 1.9;
+}
+.spotify-player {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #303030;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #171717, #0d0d0d 72%);
+  box-shadow: 0 24px 80px rgba(0,0,0,.28);
+}
+.spotify-player__topline, .spotify-player__bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.spotify-player__topline { padding: 2px 2px 14px; }
+.spotify-player iframe {
+  display: block;
+  width: 100%;
+  min-height: 352px;
+  border-radius: 12px;
+  background: #121212;
+}
+.spotify-player__bottom { padding: 15px 2px 1px; }
+.spotify-player__bottom a {
+  color: #e8e8e4;
+  text-decoration: none;
+  transition: color .2s ease;
+}
+.spotify-player__bottom a:hover { color: #999; }
+.spotify-player__bottom a span { padding-left: 5px; font-size: 12px; }
+@media (max-width: 760px) {
+  .music-section { min-height: auto; padding: 125px 5vw 100px; }
+  .music-content { grid-template-columns: 1fr; gap: 34px; }
+  .music-intro { max-width: 520px; }
+  .music-intro h2 { font-size: clamp(52px, 13vw, 76px); }
+  .spotify-player { padding: 10px; border-radius: 14px; }
+  .spotify-player iframe { min-height: 352px; }
+  .spotify-player__topline, .spotify-player__bottom { font-size: 7px; }
+  .music-footer { left: 5vw; right: 5vw; }
+}

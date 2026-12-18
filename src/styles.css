@@ -291,6 +291,8 @@ main > section,
 }
 .cymatic-control output {
   min-width: 4ch;
+  width: 4.9ch; /* ancho fijo (el de "880HZ"): el slider no se mueve al pasar de 99 a 100 */
+  white-space: nowrap;
   text-align: center;
   color: #f2f2ef;
   font-size: 13px;

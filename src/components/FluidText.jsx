@@ -53,7 +53,7 @@ export default function FluidText({ children, className = "" }) {
 
     const resize = () => {
       const style = window.getComputedStyle(root);
-      const font = style.font;
+      const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
       const letterSpacing = parseFloat(style.letterSpacing) || 0;
       const probe = document.createElement("canvas").getContext("2d");
       probe.font = font;
@@ -74,8 +74,8 @@ export default function FluidText({ children, className = "" }) {
       maskCtx.textBaseline = "middle";
       maskCtx.fillStyle = "#fff";
       maskCtx.fillText(label, 1, height / 2 + 0.5);
-      low.width = Math.max(48, Math.ceil(width * 0.9));
-      low.height = Math.max(24, Math.ceil(height * 1.25));
+      low.width = Math.min(240, Math.max(48, Math.ceil(width * 0.45)));
+      low.height = Math.min(56, Math.max(24, Math.ceil(height * 0.8)));
       pixels = lowCtx.createImageData(low.width, low.height);
     };
 
@@ -115,7 +115,7 @@ export default function FluidText({ children, className = "" }) {
       output.globalCompositeOperation = "destination-in";
       output.drawImage(mask, 0, 0, width, height);
       output.globalCompositeOperation = "source-over";
-      raf = window.requestAnimationFrame(draw);
+      if (!reduced) raf = window.requestAnimationFrame(draw);
     };
 
     const move = (event) => {
@@ -132,7 +132,7 @@ export default function FluidText({ children, className = "" }) {
     observer.observe(root);
     root.addEventListener("pointermove", move);
     root.addEventListener("pointerleave", leave);
-    raf = window.requestAnimationFrame(draw);
+    draw();
     return () => {
       observer.disconnect();
       root.removeEventListener("pointermove", move);

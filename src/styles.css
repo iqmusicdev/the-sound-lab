@@ -955,3 +955,32 @@ main { overflow-x: clip; }
   .matter-object, .motion-object, .rhythm-object { animation: none !important; }
   .store-artwork__scene > div { transition: none !important; }
 }
+
+
+/* Gold typography — restrained metallic finish */
+:root { --title-accent: #d8b875; }
+.gold-text, .brand-name .accent {
+  color: #e8d5a5;
+  background-image: linear-gradient(
+    108deg,
+    #f6ebc9 0%,
+    #d9bd7c 24%,
+    #f3e4bb 48%,
+    #b9924f 72%,
+    #ead5a0 100%
+  );
+  background-size: 180% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 24px rgba(205, 171, 105, 0.08);
+  animation: gold-sheen 12s ease-in-out infinite alternate;
+}
+@keyframes gold-sheen {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gold-text, .brand-name .accent { animation: none; }
+}

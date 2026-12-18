@@ -131,6 +131,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 430px) {
   .brand-name { font-size: 14px; }
+  .fluid-wordmark { width: 106px; height: 19px; }
   .brand-owner { font-size: 8px; }
   .main-nav { gap: 10px; }
   .main-nav a { font-size: 9px; }

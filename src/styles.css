@@ -974,9 +974,9 @@ main { overflow-x: clip; }
   background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow:
-    0 2px 5px rgba(0, 0, 0, 0.78),
-    0 6px 18px rgba(0, 0, 0, 0.48),
-    0 0 22px rgba(150, 160, 170, 0.10);
+    0 2px 4px rgba(0, 0, 0, 0.68),
+    0 5px 15px rgba(0, 0, 0, 0.38),
+    0 0 18px rgba(150, 160, 170, 0.08);
   animation: silver-sheen 14s ease-in-out infinite alternate;
 }
 

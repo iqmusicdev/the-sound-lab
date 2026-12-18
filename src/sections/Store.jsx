@@ -1,5 +1,3 @@
-import FluidText from "../components/FluidText.jsx";
-
 const products = [
   { number: "01", type: "SAMPLE COLLECTION", name: "Dark Matter", detail: "Percussion / Textures / One-shots", status: "IN DEVELOPMENT" },
   { number: "02", type: "SYNTH PRESETS", name: "Organic Motion", detail: "Bass / Modulation / Atmospheres", status: "IN DEVELOPMENT" },
@@ -72,7 +70,7 @@ export default function Store() {
       <div className="store-intro">
         <div>
           <p className="eyebrow">03 / SOUND PRODUCTS</p>
-          <h2>Tools for your<br /><span><FluidText>next frequency.</FluidText></span></h2>
+          <h2>Tools for your<br /><span className="gold-text">next frequency.</span></h2>
         </div>
         <p className="store-description">A growing collection of sounds, instruments and creative tools. Designed in the lab, made for the studio.</p>
       </div>

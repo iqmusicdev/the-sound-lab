@@ -953,29 +953,49 @@ main { overflow-x: clip; }
 }
 
 
-/* Gold typography — restrained metallic finish */
-:root { --title-accent: #d8b875; }
-.gold-text, .brand-name .accent, .experiment-overlay__content h2 span {
-  color: #e8d5a5;
+/* Metallic typography — liquid silver with restrained bronze accents */
+:root { --title-accent: #b9bec4; }
+
+.gold-text,
+.experiment-overlay__content h2 span {
+  color: #c8cdd2;
   background-image: linear-gradient(
     108deg,
-    #f6ebc9 0%,
-    #d9bd7c 24%,
-    #f3e4bb 48%,
-    #b9924f 72%,
-    #ead5a0 100%
+    #777d83 0%,
+    #c2c7cc 24%,
+    #e0e2e3 43%,
+    #92999f 62%,
+    #b9bec4 78%,
+    #777d83 100%
   );
   background-size: 180% 100%;
   background-position: 0% 50%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 24px rgba(205, 171, 105, 0.08);
-  animation: gold-sheen 12s ease-in-out infinite alternate;
+  text-shadow: 0 0 24px rgba(190, 198, 205, 0.07);
+  animation: silver-sheen 14s ease-in-out infinite alternate;
 }
-@keyframes gold-sheen {
+
+/* Bronze is reserved for the small brand punctuation. */
+.brand-name .accent {
+  color: #a8794f;
+  background-image: linear-gradient(110deg, #704b32 0%, #b58a63 48%, #8c633f 100%);
+  background-size: 180% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: bronze-sheen 16s ease-in-out infinite alternate;
+}
+
+@keyframes silver-sheen {
   from { background-position: 0% 50%; }
   to { background-position: 100% 50%; }
+}
+@keyframes bronze-sheen {
+  from { background-position: 100% 50%; }
+  to { background-position: 0% 50%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gold-text, .brand-name .accent { animation: none; }

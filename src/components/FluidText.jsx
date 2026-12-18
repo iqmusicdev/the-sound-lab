@@ -29,7 +29,7 @@ float noise(vec2 p) {
 }
 float fbm(vec2 p) {
   float value = 0.0, amplitude = 0.5;
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     value += noise(p) * amplitude;
     p = mat2(1.6, -1.2, 1.2, 1.6) * p + 0.13;
     amplitude *= 0.5;
@@ -55,23 +55,23 @@ void main() {
   vec2 m = (pointer - 0.5) * vec2(aspect, 1.0);
   vec2 delta = p - m;
   float radius = length(delta);
-  float influence = pointerActive * exp(-radius * 7.0);
-  vec2 swirl = vec2(-delta.y, delta.x) * (0.85 + length(pointerVelocity) * 3.0);
-  vec2 push = normalize(delta + vec2(0.0001)) * 0.8;
+  float influence = pointerActive * exp(-radius * 5.2);
+  vec2 swirl = vec2(-delta.y, delta.x) * (1.25 + length(pointerVelocity) * 4.5);
+  vec2 push = normalize(delta + vec2(0.0001)) * 1.45;
   vec2 cursorForce = (swirl * 0.9 + push * 0.45) * influence;
 
   // Fast-moving, warped noise behaves like colored smoke carried by air.
   vec2 flow = p * vec2(3.0, 2.1);
-  flow += vec2(time * 0.34, -time * 0.23);
-  float warpA = fbm(flow + vec2(1.7, -2.4) + cursorForce * 2.8);
-  float warpB = fbm(flow * 1.35 + vec2(-3.1, 4.2) - cursorForce * 2.2);
-  vec2 warped = flow + vec2(warpA, warpB) * 2.3 + cursorForce * 2.5;
+  flow += vec2(time * 0.82, -time * 0.61);
+  float warpA = fbm(flow + vec2(1.7, -2.4) + cursorForce * 4.2);
+  float warpB = fbm(flow * 1.35 + vec2(-3.1, 4.2) - cursorForce * 3.8);
+  vec2 warped = flow + vec2(warpA, warpB) * 2.3 + cursorForce * 4.0;
   float cloud = fbm(warped);
-  float detail = fbm(warped * 2.1 - vec2(time * 0.19, time * 0.13));
+  float detail = fbm(warped * 2.1 - vec2(time * 0.42, time * 0.31));
   float wisps = 1.0 - abs(cloud * 2.0 - 1.0);
   float density = smoothstep(0.24, 0.76, cloud * 0.72 + detail * 0.28);
   density = max(density * 0.82, smoothstep(0.48, 0.92, wisps) * 0.42);
-  float colorFlow = cloud * 0.52 + detail * 0.28 + warpA * 0.2 + time * 0.045;
+  float colorFlow = cloud * 0.52 + detail * 0.28 + warpA * 0.2 + time * 0.075;
   vec3 color = palette(colorFlow);
   color *= 0.72 + density * 0.55;
   float mask = texture2D(textMask, uv).a;
@@ -160,7 +160,7 @@ export default function FluidText({ children, className = "" }) {
       const rect = root.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.0);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       maskCanvas.width = canvas.width;

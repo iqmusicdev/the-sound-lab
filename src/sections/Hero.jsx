@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import SceneBoundary from "../components/SceneBoundary.jsx";
+import FluidText from "../components/FluidText.jsx";
 import CymaticControls from "../components/CymaticControls.jsx";
 import HeroBackground from "../components/HeroBackground.jsx";
 import { createHeroSound } from "../lib/heroSound.js";
@@ -130,7 +131,7 @@ export default function Hero() {
       <HeroBackground />
       <div className="hero-copy">
         <p className="eyebrow"><span className="status-dot" /> MUSIC PRODUCER & CREATIVE DEVELOPER</p>
-        <h1>Exploring the<br />space between<br /><span>Sound &amp; Design.</span></h1>
+        <h1>Exploring the<br />space between<br /><span><FluidText>Sound &amp; Design.</FluidText></span></h1>
         <p className="hero-description">
           An independent creative space by Andrés Restrepo.
           Exploring sound, digital experiences and visual experimentation.

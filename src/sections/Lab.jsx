@@ -1,4 +1,5 @@
 import { useState } from "react";
+import FluidText from "../components/FluidText.jsx";
 
 const experiments = [
   { id: "001", category: "VISUAL SYSTEMS", title: "Frequency Field", description: "A living field of particles shaped by invisible frequencies.", tag: "GENERATIVE VISUALS", symbol: "field" },
@@ -47,7 +48,7 @@ export default function Lab() {
         <div className="lab-intro">
           <div>
             <p className="eyebrow">04 / INTERACTIVE EXPERIMENTS</p>
-            <h2>Explore the<br /><span>invisible.</span></h2>
+            <h2>Explore the<br /><span><FluidText>invisible.</FluidText></span></h2>
           </div>
           <div className="lab-intro__copy">
             <p>A playground for sound, visuals and creative technology.</p>

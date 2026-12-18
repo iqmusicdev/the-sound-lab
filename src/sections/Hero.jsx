@@ -135,7 +135,7 @@ export default function Hero() {
           An independent creative space by Andrés Restrepo.
           Exploring sound, digital experiences and visual experimentation.
         </p>
-        <a className="text-link" href="#projects">EXPLORE SELECTED WORK <span>↗</span></a>
+        <a className="text-link" href="#music">EXPLORE THE SOUND <span>↗</span></a>
       </div>
 
       <div className="hero-visual">

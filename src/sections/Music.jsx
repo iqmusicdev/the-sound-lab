@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import FluidText from "../components/FluidText.jsx";
 
 const RingsCanvas = lazy(() => import("../components/SculptureCanvas.jsx").then((module) => ({ default: module.RingsCanvas })));
 
@@ -17,7 +18,7 @@ export default function Music() {
         <div className="music-visual-column">
           <div className="music-intro">
           <p className="music-eyebrow">LISTENING ROOM / SPOTIFY</p>
-          <h2>Sound in <span>Motion.</span></h2>
+          <h2>Sound in <span><FluidText>Motion.</FluidText></span></h2>
           <p className="music-description">
             A selection of sounds, rhythms and ideas in Music Production, Listen here or continue
             the experience on Spotify.

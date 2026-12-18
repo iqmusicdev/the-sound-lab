@@ -148,7 +148,8 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
     s.scroll += (scrollRaw.current - s.scroll) * smooth(4, dt);
 
     u.uTime.value = reduceMotion ? 0 : st.clock.elapsedTime;
-    u.uFrequency.value = (frequency - 40) / (880 - 40);
+    // La figura se desliza hacia la nueva frecuencia en vez de saltar a ella.
+    u.uFrequency.value += ((frequency - 40) / (880 - 40) - u.uFrequency.value) * smooth(6, dt);
     // Con sonido, la energía del audio empuja la amplitud y el tamaño.
     const level = reduceMotion ? 0 : sound?.current?.level() ?? 0;
     s.level += (level - s.level) * smooth(14, dt);

@@ -1,0 +1,31 @@
+diff --git a/src/components/SculptureCanvas.jsx b/src/components/SculptureCanvas.jsx
+index c4df4cb..2e7bd3a 100644
+--- a/src/components/SculptureCanvas.jsx
++++ b/src/components/SculptureCanvas.jsx
+@@ -148,7 +148,8 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
+     s.scroll += (scrollRaw.current - s.scroll) * smooth(4, dt);
+ 
+     u.uTime.value = reduceMotion ? 0 : st.clock.elapsedTime;
+-    u.uFrequency.value = (frequency - 40) / (880 - 40);
++    // La figura se desliza hacia la nueva frecuencia en vez de saltar a ella.
++    u.uFrequency.value += ((frequency - 40) / (880 - 40) - u.uFrequency.value) * smooth(6, dt);
+     // Con sonido, la energía del audio empuja la amplitud y el tamaño.
+     const level = reduceMotion ? 0 : sound?.current?.level() ?? 0;
+     s.level += (level - s.level) * smooth(14, dt);
+diff --git a/src/lib/cymaticShaders.js b/src/lib/cymaticShaders.js
+index c23b8b9..d3b1c3e 100644
+--- a/src/lib/cymaticShaders.js
++++ b/src/lib/cymaticShaders.js
+@@ -18,7 +18,11 @@ float resonance(vec3 d) {
+   float latitude = asin(clamp(d.y, -1.0, 1.0));
+   float bands = 3.0 + uFrequency * 13.0;
+   float radial = sin((latitude + 1.5707963) * bands);
+-  float angular = cos(theta * (2.0 + floor(uFrequency * 10.0)));
++  // Los lóbulos deben ser un número entero (si no, se abre una costura),
++  // así que antes de cada cambio se funde una figura con la siguiente.
++  float steps = uFrequency * 10.0;
++  float lobes = 2.0 + floor(steps);
++  float angular = mix(cos(theta * lobes), cos(theta * (lobes + 1.0)), smoothstep(0.6, 1.0, fract(steps)));
+   float interference = radial * angular;
+   float rings = sin(length(d.xz) * (8.0 + uFrequency * 28.0) - uTime * 0.22);
+   return interference * 0.72 + rings * 0.18;

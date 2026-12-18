@@ -130,7 +130,7 @@ export default function Hero() {
       <HeroBackground />
       <div className="hero-copy">
         <p className="eyebrow"><span className="status-dot" /> MUSIC PRODUCER & CREATIVE DEVELOPER</p>
-        <h1>Exploring the<br />space between<br /><span className="gold-text">Sound &amp; Design.</span></h1>
+        <h1>Exploring the<br />space between<br /><span className="metal-text">Sound &amp; Design.</span></h1>
         <p className="hero-description">
           An independent creative space by Andrés Restrepo.
           Exploring sound, digital experiences and visual experimentation.

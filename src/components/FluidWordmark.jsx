@@ -41,7 +41,8 @@ export default function FluidWordmark() {
       maskCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       maskCtx.clearRect(0, 0, width, height);
       maskCtx.fillStyle = "#fff";
-      maskCtx.font = '700 17px "Space Grotesk", sans-serif';
+      const fontSize = parseFloat(window.getComputedStyle(wrap.parentElement).fontSize) || 17;
+      maskCtx.font = `700 ${fontSize}px "Space Grotesk", sans-serif`;
       maskCtx.textBaseline = "middle";
       maskCtx.letterSpacing = "-1px";
       maskCtx.fillText("THE SOUND LAB", 0, height / 2 + 0.5);

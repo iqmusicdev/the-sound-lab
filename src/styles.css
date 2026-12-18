@@ -26,7 +26,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
   justify-content: space-between; border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; flex-direction: column; gap: 5px; }
-.brand-name, .footer-brand { font-size: 17px; font-weight: 700; letter-spacing: -.06em; }\n.fluid-wordmark { position: relative; display: inline-block; width: 126px; height: 22px; vertical-align: middle; }\n.fluid-wordmark-fallback { position: absolute; inset: 0; color: transparent; white-space: nowrap; }\n.fluid-wordmark-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }\n.fluid-wordmark-dot { position: absolute; top: -1px; right: -7px; color: var(--title-accent); }
+.brand-name, .footer-brand { font-size: 17px; font-weight: 700; letter-spacing: -.06em; }
+.fluid-wordmark { position: relative; display: inline-block; width: 126px; height: 22px; vertical-align: middle; }
+.fluid-wordmark-fallback { position: absolute; inset: 0; color: transparent; white-space: nowrap; }
+.fluid-wordmark-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fluid-wordmark-dot { position: absolute; top: -1px; right: -7px; color: var(--title-accent); }
 .brand-owner, .header-index, .eyebrow, .hero-meta, .stage-label, .stage-hint, .stage-readout,
 .section-count, .site-footer > span, .site-footer > a:last-child {
   font-family: var(--mono); font-size: 9px; letter-spacing: .12em;

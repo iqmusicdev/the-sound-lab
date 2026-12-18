@@ -10,7 +10,7 @@
   --muted: #898989;
   --line: #292929;
   --accent: #f2f2ef;
-  --title-accent: #f2f2ef;
+  --title-accent: #d8b875;
   --mono: "DM Mono", monospace;
 }
 
@@ -28,10 +28,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .brand { display: flex; flex-direction: column; gap: 5px; }
 .brand-name, .footer-brand { font-size: 17px; font-weight: 700; letter-spacing: -.06em; }
 .fluid-wordmark-dot { color: #f2f2ef; }
-.fluid-text { position: relative; display: inline-block; color: transparent; white-space: nowrap; vertical-align: baseline; }
-.fluid-text__accessible { color: transparent; }
-.fluid-text__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; transform: none; pointer-events: none; }
-.fluid-text--fallback .fluid-text__accessible { color: #f2f2ef; }
 .brand-owner, .header-index, .eyebrow, .hero-meta, .stage-label, .stage-hint, .stage-readout,
 .section-count, .site-footer > span, .site-footer > a:last-child {
   font-family: var(--mono); font-size: 9px; letter-spacing: .12em;
@@ -959,7 +955,7 @@ main { overflow-x: clip; }
 
 /* Gold typography — restrained metallic finish */
 :root { --title-accent: #d8b875; }
-.gold-text, .brand-name .accent {
+.gold-text, .brand-name .accent, .experiment-overlay__content h2 span {
   color: #e8d5a5;
   background-image: linear-gradient(
     108deg,

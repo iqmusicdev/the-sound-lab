@@ -82,7 +82,7 @@ export default function HeroBackground() {
       syncPlayback();
     }, { threshold: 0.01 });
 
-    observer.observe(first.parentElement);
+    observer.observe(first.current.parentElement);
     document.addEventListener("visibilitychange", syncPlayback);
     syncPlayback();
 

@@ -74,7 +74,7 @@ void main() {
   float colorFlow = cloud * 0.52 + detail * 0.28 + warpA * 0.2 + time * 0.075;
   vec3 color = palette(colorFlow);
   color *= 0.72 + density * 0.55;
-  float mask = texture2D(textMask, uv).a;
+  float mask = texture2D(textMask, uv).r;
   float alpha = mask * density * 0.98;
   gl_FragColor = vec4(color, alpha);
 }`;
@@ -166,9 +166,15 @@ export default function FluidText({ children, className = "" }) {
       maskCanvas.width = canvas.width;
       maskCanvas.height = canvas.height;
       const style = getComputedStyle(root);
+      maskCtx.setTransform(1, 0, 0, 1, 0, 0);
       maskCtx.clearRect(0, 0, canvas.width, canvas.height);
-      maskCtx.scale(dpr, dpr);
+      // Use an opaque black/white mask and sample its red channel in the shader.
+      // This avoids relying on canvas alpha premultiplication during WebGL upload.
+      maskCtx.fillStyle = "#000";
+      maskCtx.fillRect(0, 0, canvas.width, canvas.height);
+      maskCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       maskCtx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      maskCtx.textAlign = "left";
       maskCtx.textBaseline = "middle";
       maskCtx.fillStyle = "#fff";
       maskCtx.letterSpacing = style.letterSpacing;

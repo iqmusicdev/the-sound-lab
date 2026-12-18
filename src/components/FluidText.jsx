@@ -71,6 +71,7 @@ export default function FluidText({ children, className = "" }) {
       maskCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       maskCtx.clearRect(0, 0, width, height);
       maskCtx.font = font;
+      maskCtx.letterSpacing = style.letterSpacing;
       maskCtx.textBaseline = "middle";
       maskCtx.fillStyle = "#fff";
       maskCtx.fillText(label, 1, height / 2 + 0.5);

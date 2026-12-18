@@ -10,7 +10,7 @@
   --muted: #898989;
   --line: #292929;
   --accent: #f2f2ef;
-  --title-accent: #c6a15b;
+  --title-accent: #f2f2ef;
   --mono: "DM Mono", monospace;
 }
 
@@ -27,10 +27,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .brand { display: flex; flex-direction: column; gap: 5px; }
 .brand-name, .footer-brand { font-size: 17px; font-weight: 700; letter-spacing: -.06em; }
-.fluid-wordmark { position: relative; display: inline-block; width: 126px; height: 22px; vertical-align: middle; }
-.fluid-wordmark-fallback { position: absolute; inset: 0; color: transparent; white-space: nowrap; }
-.fluid-wordmark-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.fluid-wordmark-dot { position: absolute; top: -1px; right: -7px; color: var(--title-accent); }
+.fluid-wordmark-dot { color: #f2f2ef; }
+.fluid-text { position: relative; display: inline-block; color: transparent; white-space: nowrap; vertical-align: baseline; }
+.fluid-text__accessible { color: transparent; }
+.fluid-text__canvas { position: absolute; left: 0; top: 50%; display: block; max-width: none; transform: translateY(-50%); pointer-events: none; }
 .brand-owner, .header-index, .eyebrow, .hero-meta, .stage-label, .stage-hint, .stage-readout,
 .section-count, .site-footer > span, .site-footer > a:last-child {
   font-family: var(--mono); font-size: 9px; letter-spacing: .12em;
@@ -47,7 +47,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .eyebrow { color: var(--muted); margin: 0 0 22px; }
 .status-dot { display: inline-block; width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
 .hero h1 { margin: 0; font-size: clamp(48px, 6.5vw, 88px); line-height: .99; letter-spacing: -.075em; font-weight: 500; }
-.hero h1 span { color: var(--title-accent); }
+.hero h1 span { color: transparent; }
 .hero-description { max-width: 390px; color: #a1a3aa; font-size: 14px; line-height: 1.8; margin: 28px 0 30px; }
 .text-link { display: inline-flex; gap: 22px; align-items: center; padding-bottom: 8px; border-bottom: 1px solid #656565; font-family: var(--mono); font-size: 10px; letter-spacing: .08em; transition: border-color .2s, color .2s; }
 .text-link:hover { color: var(--accent); border-color: var(--accent); }
@@ -103,7 +103,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .about-content { display: grid; grid-template-columns: 1.2fr .8fr; gap: 70px; align-items: end; }
 .about-content h2 { font-size: clamp(40px, 6vw, 72px); line-height: 1.04; }
 .about-copy { max-width: 390px; color: #a1a3aa; font-size: 13px; line-height: 1.9; }
-.about-content h2 .accent { color: var(--title-accent); }
+.about-content h2 .accent { color: #f2f2ef; }
 .about-copy .text-link { color: var(--text); margin-top: 12px; }
 
 .site-footer { min-height: 100px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 20px; }
@@ -131,7 +131,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 430px) {
   .brand-name { font-size: 14px; }
-  .fluid-wordmark { width: 106px; height: 19px; }
   .brand-owner { font-size: 8px; }
   .main-nav { gap: 10px; }
   .main-nav a { font-size: 9px; }
@@ -451,7 +450,7 @@ main > section,
   margin: 0; font-size: clamp(48px, 7vw, 88px); line-height: .94;
   font-weight: 400; letter-spacing: -.075em;
 }
-.store-intro h2 span, .lab-intro h2 span { color: var(--title-accent); }
+.store-intro h2 span, .lab-intro h2 span { color: transparent; }
 .store-description {
   max-width: 330px; margin: 0 0 7px; color: #999;
   font-size: 13px; line-height: 1.9;
@@ -613,7 +612,7 @@ main > section,
   font-weight: 400;
   letter-spacing: -.075em;
 }
-.music-intro h2 span { color: var(--title-accent); }
+.music-intro h2 span { color: transparent; }
 .music-description {
   max-width: 300px;
   color: #929292;

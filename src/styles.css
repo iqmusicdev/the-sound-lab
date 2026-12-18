@@ -30,7 +30,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .fluid-wordmark-dot { color: #f2f2ef; }
 .fluid-text { position: relative; display: inline-block; color: transparent; white-space: nowrap; vertical-align: baseline; }
 .fluid-text__accessible { color: transparent; }
-.fluid-text__canvas { position: absolute; left: 0; top: 50%; display: block; max-width: none; transform: translateY(-50%); pointer-events: none; }
+.fluid-text__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; transform: none; pointer-events: none; }
+.fluid-text--fallback .fluid-text__accessible { color: #f2f2ef; }
 .brand-owner, .header-index, .eyebrow, .hero-meta, .stage-label, .stage-hint, .stage-readout,
 .section-count, .site-footer > span, .site-footer > a:last-child {
   font-family: var(--mono); font-size: 9px; letter-spacing: .12em;

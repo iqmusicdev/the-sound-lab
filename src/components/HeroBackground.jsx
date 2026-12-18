@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 
-// Video en todas las pantallas; imagen fija solo con "reducir movimiento".
+// Video en pantallas con movimiento habilitado; imagen fija al reducir movimiento.
 const VIDEO_QUERY = "(prefers-reduced-motion: no-preference)";
 
-// hero-sand.mp4 dura 9 s: 8 s de ciclo + 1 s que repite el comienzo.
-// En ese segundo extra, una segunda copia arranca desde cero y aparece encima.
+// hero-sand.mp4 dura 9 s: 8 s de ciclo + 1 s para fundir con la siguiente copia.
 const LOOP = 8;
 const FADE = 1;
 
@@ -24,12 +23,22 @@ export default function HeroBackground() {
 
   useEffect(() => {
     if (!animate) return;
+
     let front = first.current;
     let back = second.current;
     let fading = false;
-    let frame;
+    let inView = false;
+    let active = false;
+    let frame = null;
+
+    const schedule = () => {
+      if (active && frame === null) frame = requestAnimationFrame(tick);
+    };
 
     const tick = () => {
+      frame = null;
+      if (!active) return;
+
       if (!fading && front.currentTime >= LOOP) {
         fading = true;
         back.currentTime = front.currentTime - LOOP;
@@ -38,20 +47,53 @@ export default function HeroBackground() {
         back.play().catch(() => {});
       } else if (fading) {
         const progress = Math.min(1, back.currentTime / FADE);
-        back.style.opacity = progress;
-        if (progress === 1) {
+        back.style.opacity = String(progress);
+        if (progress >= 1) {
           front.pause();
           front.currentTime = 0;
-          front.style.opacity = 0;
+          front.style.opacity = "0";
           [front, back] = [back, front];
           fading = false;
         }
       }
-      frame = requestAnimationFrame(tick);
+
+      schedule();
     };
 
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
+    const syncPlayback = () => {
+      const shouldPlay = inView && document.visibilityState === "visible";
+      if (shouldPlay === active) return;
+      active = shouldPlay;
+
+      if (active) {
+        front.play().catch(() => {});
+        if (fading) back.play().catch(() => {});
+        schedule();
+      } else {
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        first.current?.pause();
+        second.current?.pause();
+      }
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      syncPlayback();
+    }, { threshold: 0.01 });
+
+    observer.observe(first.parentElement);
+    document.addEventListener("visibilitychange", syncPlayback);
+    syncPlayback();
+
+    return () => {
+      active = false;
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", syncPlayback);
+      if (frame !== null) cancelAnimationFrame(frame);
+      first.current?.pause();
+      second.current?.pause();
+    };
   }, [animate]);
 
   const base = import.meta.env.BASE_URL;

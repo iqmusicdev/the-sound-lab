@@ -953,21 +953,20 @@ main { overflow-x: clip; }
 }
 
 
-/* Metallic typography — balanced polished silver, with restrained depth */
-:root { --title-accent: #c5cbd0; }
+/* Metallic typography — darker liquid silver with restrained bronze accents */
+:root { --title-accent: #929aa2; }
 
 .metal-text,
 .experiment-overlay__content h2 span {
-  color: #c5cbd0;
+  color: #929aa2;
   background-image: linear-gradient(
     108deg,
-    #858d94 0%,
-    #c2c8cd 18%,
-    #f0f2f3 36%,
-    #b5bdc3 52%,
-    #e0e4e7 68%,
-    #9ca5ad 84%,
-    #d5dade 100%
+    #555d65 0%,
+    #7c858e 24%,
+    #aeb6bd 43%,
+    #737d86 62%,
+    #929aa2 78%,
+    #555d65 100%
   );
   background-size: 180% 100%;
   background-position: 0% 50%;
@@ -975,16 +974,34 @@ main { overflow-x: clip; }
   background-clip: text;
   -webkit-text-fill-color: transparent;
   text-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.48),
-    0 3px 10px rgba(0, 0, 0, 0.28);
+    0 2px 4px rgba(0, 0, 0, 0.68),
+    0 5px 15px rgba(0, 0, 0, 0.38),
+    0 0 18px rgba(150, 160, 170, 0.08);
   animation: silver-sheen 14s ease-in-out infinite alternate;
+}
+
+/* Bronze remains only as a small, muted brand punctuation. */
+.brand-name .accent {
+  color: #8c633f;
+  background-image: linear-gradient(110deg, #60442f 0%, #98704e 48%, #765337 100%);
+  background-size: 180% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+  animation: bronze-sheen 16s ease-in-out infinite alternate;
 }
 
 @keyframes silver-sheen {
   from { background-position: 0% 50%; }
   to { background-position: 100% 50%; }
 }
+@keyframes bronze-sheen {
+  from { background-position: 100% 50%; }
+  to { background-position: 0% 50%; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .metal-text { animation: none; }
+  .metal-text, .brand-name .accent { animation: none; }
 }

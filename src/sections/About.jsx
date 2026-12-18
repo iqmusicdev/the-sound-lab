@@ -1,9 +1,11 @@
+import FluidText from "../components/FluidText.jsx";
+
 export default function About() {
   return (
     <section className="about-section section-wrap" id="about">
       <p className="eyebrow">A LITTLE ABOUT THE PRACTICE</p>
       <div className="about-content">
-        <h2>Curiosity is the<br />starting point<span className="accent">.</span></h2>
+        <h2>Curiosity is the<br /><FluidText>starting point.</FluidText></h2>
         <div className="about-copy">
           <p>
             I'm Andrés Restrepo — a music producer and creative developer

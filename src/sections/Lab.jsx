@@ -47,7 +47,7 @@ export default function Lab() {
         <div className="lab-intro">
           <div>
             <p className="eyebrow">04 / INTERACTIVE EXPERIMENTS</p>
-            <h2>Explore the<br /><span className="gold-text">invisible.</span></h2>
+            <h2>Explore the<br /><span className="metal-text">invisible.</span></h2>
           </div>
           <div className="lab-intro__copy">
             <p>A playground for sound, visuals and creative technology.</p>

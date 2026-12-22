@@ -60,7 +60,7 @@ void main() {
 }
 `;
 
-function Floating({ children }) {
+function Floating({ children, rotate = true }) {
   const body = useRef(null);
   const glow = useRef(null);
   const reduceMotion = useReduceMotion();
@@ -83,9 +83,9 @@ function Floating({ children }) {
     const p = reduceMotion ? 0 : Math.sin((time * Math.PI * 2) / FLOAT_PERIOD);
     body.current.position.y = p * FLOAT_HEIGHT;
 
-    // Giro autónomo muy lento sobre el eje propio, con una inclinación orgánica secundaria.
-    // El movimiento se pausa si el usuario ha solicitado reducir animaciones.
-    if (!reduceMotion) {
+    // La rotación autónoma se conserva para la escultura del Hero,
+    // pero puede desactivarse en escenas que requieren orientación fija.
+    if (rotate && !reduceMotion) {
       body.current.rotation.y = time * 0.12;
       body.current.rotation.x = Math.sin(time * 0.23) * 0.035;
       body.current.rotation.z = Math.cos(time * 0.17) * 0.018;
@@ -235,10 +235,10 @@ function Rings({ pointer, mix }) {
     s.presence += (want - s.presence) * smooth(5, dt);
     s.scroll += (scrollRaw.current - s.scroll) * smooth(4, dt);
 
-    // El conjunto se inclina hacia el cursor y se "abre" con el scroll.
+    // Orientación fija: conserva la inclinación hacia la izquierda sin giros
+    // automáticos, respuesta rotacional al cursor ni cambios por scroll.
     const g = group.current;
-    g.rotation.x = RINGS_TILT_X + pointer.current.y * 0.45 + s.scroll * 0.55;
-    g.rotation.y = RINGS_TILT_Y + pointer.current.x * 0.6 + (reduceMotion ? 0 : Math.sin(t * 0.2) * 0.08);
+    g.rotation.set(RINGS_TILT_X, RINGS_TILT_Y, 0);
 
     // Transición: los anillos nacen del centro hacia afuera, uno tras otro.
     const m = mix.current;
@@ -352,7 +352,7 @@ export function RingsCanvas() {
     <div className="music-rings-canvas" onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave}>
       <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 7], fov: 35 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
         <FollowPointer target={target} pointer={pointer} />
-        <Floating>
+        <Floating rotate={false}>
           <Rings pointer={pointer} mix={mix} />
         </Floating>
       </Canvas>

@@ -1,3 +1,5 @@
+import { CONTACT_HREF } from "../lib/site.js";
+
 export default function About() {
   return (
     <section className="about-section section-wrap" id="about">
@@ -13,7 +15,7 @@ export default function About() {
             THE SOUND LAB is my personal space to explore ideas, build digital
             experiences and experiment with sound.
           </p>
-          <a className="text-link" href="mailto:hello@thesoundlab.example">GET IN TOUCH <span>↗</span></a>
+          <a className="text-link" href={CONTACT_HREF}>GET IN TOUCH <span>↗</span></a>
         </div>
       </div>
     </section>

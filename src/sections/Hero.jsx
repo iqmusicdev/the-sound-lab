@@ -135,7 +135,7 @@ export default function Hero() {
           An independent creative space by Andrés Restrepo.
           Exploring sound, digital experiences and visual experimentation.
         </p>
-        <a className="text-link" href="#projects">EXPLORE SELECTED WORK <span>↗</span></a>
+        <a className="text-link" href="#music">EXPLORE SELECTED WORK <span>↗</span></a>
       </div>
 
       <div className="hero-visual">
@@ -143,7 +143,7 @@ export default function Hero() {
           ref={stageRef}
           className="sculpture-stage"
           role="group"
-          aria-label="Interactive cymatic sculpture with frequency and amplitude controls"
+          aria-label="Interactive cymatic sculpture with frequency and noise controls"
         >
           <span className="stage-corner corner-tl" aria-hidden="true" />
           <span className="stage-corner corner-tr" aria-hidden="true" />

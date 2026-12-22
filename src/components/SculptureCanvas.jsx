@@ -14,13 +14,9 @@ const smoothstep = (a, b, x) => {
   return t * t * (3 - 2 * t);
 };
 
-// Inclinación de transición de la esfera (se conserva para no alterar el Hero).
-const LIQUID_TILT_X = -0.95;
-const LIQUID_TILT_Y = -0.25;
-// Inclinación de los anillos: menos acostados y con caída visual hacia la izquierda.
-const RINGS_TILT_X = -0.55;
+// Inclinación de los anillos. La esfera se alinea con ella al aplanarse.
+const RINGS_TILT_X = -0.95;
 const RINGS_TILT_Y = -0.25;
-const RINGS_TILT_Z = 0.18;
 
 // Qué tan avanzado va el scroll sobre el Hero: 0 arriba del todo, 1 cuando ya salió.
 function useScrollRef() {
@@ -174,7 +170,7 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
     w.visible = m < 0.55;
     // La escultura se desplaza suavemente hacia el cursor.
     w.position.set(reduceMotion ? 0 : pointer.current.x * 0.5, reduceMotion ? 0 : -pointer.current.y * 0.35, 0);
-    w.rotation.set(LIQUID_TILT_X * e, LIQUID_TILT_Y * e, 0);
+    w.rotation.set(RINGS_TILT_X * e, RINGS_TILT_Y * e, 0);
     const beat = 1 + s.level * 0.08;
     w.scale.set((1 + 0.2 * e) * beat, (1 + 0.2 * e) * beat, Math.max(1 - e, 0.001) * beat);
   });
@@ -242,7 +238,7 @@ function Rings({ pointer, mix }) {
     // Orientación fija: conserva la inclinación hacia la izquierda sin giros
     // automáticos, respuesta rotacional al cursor ni cambios por scroll.
     const g = group.current;
-    g.rotation.set(RINGS_TILT_X, RINGS_TILT_Y, RINGS_TILT_Z);
+    g.rotation.set(RINGS_TILT_X, RINGS_TILT_Y, 0);
 
     // Transición: los anillos nacen del centro hacia afuera, uno tras otro.
     const m = mix.current;

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 const BLOCKS = [
-  ".music-heading", ".music-intro", ".music-rings-stage", ".spotify-player",
+  ".music-heading", ".music-intro", ".music-rings-stage", ".player",
   ".store-intro", ".store-card", ".lab-intro", ".experiment-card",
   ".about-section > .eyebrow", ".about-content",
 ].join(",");

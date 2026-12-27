@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Color, DoubleSide, ShaderMaterial, TorusGeometry, Vector3 } from "three";
 import { CHROME_FRAG, DISSOLVE_FRAG, RINGS_VERT } from "../lib/sculptureShaders.js";
 import { CYMATIC_VERT } from "../lib/cymaticShaders.js";
+import { readBand } from "../lib/musicMeter.js";
 import { useOnScreen } from "../lib/useOnScreen.js";
 import { journey, ramp, isSmall, TIMELINE } from "../lib/journey.js";
 
@@ -208,6 +209,7 @@ function Rings({ pointer, mix }) {
   const state = useRef({ presence: 0, scroll: 0 });
   const group = useRef(null);
   const ringRefs = useRef([]);
+  const levels = useRef(new Array(RING_COUNT).fill(0));
   const viewportWidth = useThree((s) => s.viewport.width);
   const fit = Math.min(1, viewportWidth / 3.6);
 
@@ -264,8 +266,12 @@ function Rings({ pointer, mix }) {
       const born = smoothstep(start, start + 0.3, m);
       ring.visible = born > 0.002;
       const phase = t * 1.4 - i * 0.55;
-      ring.position.z = Math.sin(phase) * amp;
-      ring.scale.setScalar(Math.max(born, 0.0001) * (1 + Math.sin(phase) * 0.03));
+      // Respuesta sutil a la música: sin sonido, el anillo queda exactamente como siempre.
+      const heard = reduceMotion ? 0 : readBand(i / (RING_COUNT - 1));
+      levels.current[i] += (heard - levels.current[i]) * smooth(heard > levels.current[i] ? 18 : 6, dt);
+      const level = levels.current[i];
+      ring.position.z = Math.sin(phase) * amp + level * 0.16;
+      ring.scale.setScalar(Math.max(born, 0.0001) * (1 + Math.sin(phase) * 0.03 + level * 0.045));
     }
   });
 

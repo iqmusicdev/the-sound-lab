@@ -997,8 +997,8 @@ main { overflow-x: clip; }
   scale: var(--j-zoom, 1);
 }
 
-/* Music sube mientras la esfera termina de deshacerse, sin dejar una pantalla vacía */
-.journey--on + .music-section {
+/* Store sube mientras la esfera termina de deshacerse, sin dejar una pantalla vacía */
+.journey--on + .store-section {
   margin-top: -45vh;
   position: relative;
   z-index: 1;
@@ -1018,6 +1018,13 @@ main { overflow-x: clip; }
 /* Viaje en el celular: el Hero conserva su altura natural */
 @media (max-width: 760px) {
   .journey--on > .hero { min-height: auto; }
-  .journey--on + .music-section { margin-top: -45vh; margin-top: -45svh; }
+  .journey--on + .store-section { margin-top: -45vh; margin-top: -45svh; }
 }
 .sand-burst { height: 100lvh; bottom: auto; } /* no cambia de tamaño con la barra del navegador */
+
+/* Un solo tono de negro para todas las tarjetas (el mismo del reproductor de Spotify) */
+:root { --card: #121212; }
+.store-artwork,
+.experiment-card,
+.experiment-art,
+.spotify-player { background: var(--card); }

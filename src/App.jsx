@@ -15,9 +15,9 @@ export default function App() {
       <Header />
       <main>
         <Hero />
-        <Music />
         <Store />
         <Lab />
+        <Music />
         <About />
       </main>
       <Footer />

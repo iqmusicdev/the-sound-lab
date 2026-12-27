@@ -1,7 +1,7 @@
 const links = [
-  ["Music", "#music"],
   ["Store", "#store"],
   ["Lab", "#lab"],
+  ["Music", "#music"],
   ["About", "#about"],
 ];
 

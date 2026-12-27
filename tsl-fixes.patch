@@ -1,0 +1,139 @@
+diff --git a/index.html b/index.html
+index e716bf7..c8d5e2e 100644
+--- a/index.html
++++ b/index.html
+@@ -3,7 +3,7 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <meta name="theme-color" content="#0b0b0b" />
++    <meta name="theme-color" content="#0e0e10" />
+     <meta name="description" content="The Sound Lab — Andrés Restrepo. Sound, design and creative experiments." />
+     <title>THE SOUND LAB / ANDRÉS RESTREPO</title>
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+diff --git a/src/components/Footer.jsx b/src/components/Footer.jsx
+index b36fcd4..e2dd0a8 100644
+--- a/src/components/Footer.jsx
++++ b/src/components/Footer.jsx
+@@ -1,9 +1,11 @@
++import { CONTACT_HREF } from "../lib/site.js";
++
+ export default function Footer() {
+   return (
+     <footer className="site-footer section-wrap" id="contact">
+       <a className="footer-brand" href="#home">THE SOUND LAB<span className="accent">.</span></a>
+       <span>ANDRÉS RESTREPO © 2026</span>
+-      <a href="mailto:hello@thesoundlab.example">LET'S CONNECT ↗</a>
++      <a href={CONTACT_HREF}>LET'S CONNECT ↗</a>
+     </footer>
+   );
+ }
+\ No newline at end of file
+diff --git a/src/lib/site.js b/src/lib/site.js
+new file mode 100644
+index 0000000..4e36025
+--- /dev/null
++++ b/src/lib/site.js
+@@ -0,0 +1,3 @@
++// Datos de contacto en un solo lugar. Cambia el correo aquí y se actualiza en todo el sitio.
++export const CONTACT_EMAIL = "hello@thesoundlab.example"; // PENDIENTE: reemplazar por el correo real
++export const CONTACT_HREF = `mailto:${CONTACT_EMAIL}`;
+diff --git a/src/sections/About.jsx b/src/sections/About.jsx
+index 70f36bd..904af13 100644
+--- a/src/sections/About.jsx
++++ b/src/sections/About.jsx
+@@ -1,3 +1,5 @@
++import { CONTACT_HREF } from "../lib/site.js";
++
+ export default function About() {
+   return (
+     <section className="about-section section-wrap" id="about">
+@@ -13,7 +15,7 @@ export default function About() {
+             THE SOUND LAB is my personal space to explore ideas, build digital
+             experiences and experiment with sound.
+           </p>
+-          <a className="text-link" href="mailto:hello@thesoundlab.example">GET IN TOUCH <span>↗</span></a>
++          <a className="text-link" href={CONTACT_HREF}>GET IN TOUCH <span>↗</span></a>
+         </div>
+       </div>
+     </section>
+diff --git a/src/sections/Hero.jsx b/src/sections/Hero.jsx
+index 638ff40..56b7594 100644
+--- a/src/sections/Hero.jsx
++++ b/src/sections/Hero.jsx
+@@ -135,7 +135,7 @@ export default function Hero() {
+           An independent creative space by Andrés Restrepo.
+           Exploring sound, digital experiences and visual experimentation.
+         </p>
+-        <a className="text-link" href="#projects">EXPLORE SELECTED WORK <span>↗</span></a>
++        <a className="text-link" href="#music">EXPLORE SELECTED WORK <span>↗</span></a>
+       </div>
+ 
+       <div className="hero-visual">
+@@ -143,7 +143,7 @@ export default function Hero() {
+           ref={stageRef}
+           className="sculpture-stage"
+           role="group"
+-          aria-label="Interactive cymatic sculpture with frequency and amplitude controls"
++          aria-label="Interactive cymatic sculpture with frequency and noise controls"
+         >
+           <span className="stage-corner corner-tl" aria-hidden="true" />
+           <span className="stage-corner corner-tr" aria-hidden="true" />
+diff --git a/src/styles.css b/src/styles.css
+index 24dff64..b988045 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -6,7 +6,7 @@
+   background: #090a0c;
+   font-synthesis: none;
+   text-rendering: optimizeLegibility;
+-  --bg: #0b0b0b;
++  --bg: #0e0e10;
+   --panel: #141414;
+   --text: #f2f2ef;
+   --muted: #898989;
+@@ -137,7 +137,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
+ }
+ 
+ :root {
+-  --bg: #0b0b0b;
++  --bg: #0e0e10;
+ }
+ 
+ html,
+@@ -348,7 +348,7 @@ main > section,
+   height: 11px;
+   border: 1px solid #f2f2ef;
+   border-radius: 50%;
+-  background: #0b0b0b;
++  background: var(--bg);
+   transition: box-shadow 150ms ease, background 150ms ease;
+ }
+ .cymatic-control input[type="range"]::-moz-range-thumb {
+@@ -357,7 +357,7 @@ main > section,
+   height: 11px;
+   border: 1px solid #f2f2ef;
+   border-radius: 50%;
+-  background: #0b0b0b;
++  background: var(--bg);
+   transition: box-shadow 150ms ease, background 150ms ease;
+ }
+ .cymatic-control:hover input[type="range"]::-webkit-slider-thumb { background: #f2f2ef; }
+@@ -513,7 +513,7 @@ main > section,
+ @keyframes store-orbit { 0%,100% { transform: translate3d(0,0,0) rotate(-8deg); } 50% { transform: translate3d(0,-9px,0) rotate(8deg); } }
+ 
+ /* Lab */
+-.lab-section { padding: clamp(100px, 13vw, 170px) 0 90px; border-top: 1px solid var(--line); background: #0e0e0e; }
++.lab-section { padding: clamp(100px, 13vw, 170px) 0 90px; border-top: 1px solid var(--line); background: var(--bg); }
+ .lab-intro { margin-bottom: 64px; }
+ .lab-intro__copy { max-width: 330px; padding-bottom: 6px; }
+ .lab-intro__copy p { margin: 0 0 20px; color: #c5c5c1; font-size: 17px; line-height: 1.6; }
+@@ -750,7 +750,7 @@ main { overflow-x: clip; }
+   isolation: isolate;
+   background:
+     radial-gradient(ellipse at 50% 48%, rgba(255,255,255,.075), transparent 53%),
+-    linear-gradient(145deg, #151515, #0b0b0b 72%);
++    linear-gradient(145deg, #151515, #0e0e10 72%);
+   border: 1px solid #292929;
+   transform-style: preserve-3d;
+   transition: border-color .45s ease, background .45s ease;

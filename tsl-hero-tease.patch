@@ -1,0 +1,203 @@
+diff --git a/src/components/SculptureCanvas.jsx b/src/components/SculptureCanvas.jsx
+index c4df4cb..ad86e8f 100644
+--- a/src/components/SculptureCanvas.jsx
++++ b/src/components/SculptureCanvas.jsx
+@@ -1,6 +1,6 @@
+ import { useEffect, useMemo, useRef } from "react";
+ import { Canvas, useFrame, useThree } from "@react-three/fiber";
+-import { Color, ShaderMaterial, TorusGeometry, Vector3 } from "three";
++import { Color, Quaternion, ShaderMaterial, TorusGeometry, Vector3 } from "three";
+ import { CHROME_FRAG, RINGS_VERT } from "../lib/sculptureShaders.js";
+ import { CYMATIC_VERT } from "../lib/cymaticShaders.js";
+ 
+@@ -14,6 +14,24 @@ const smoothstep = (a, b, x) => {
+   return t * t * (3 - 2 * t);
+ };
+ 
++// Invitación al entrar: la esfera "despierta" un instante, como si frecuencia y ruido cambiaran
++// solos. Se repite con una pausa entre movimientos y se detiene para siempre cuando el
++// visitante enciende el sonido. Para ajustarla: shape = cuánto se deforma; freq y noise =
++// cuánto se mueven; delay = espera inicial; duration = lo que dura cada movimiento;
++// gap = pausa entre un movimiento y el siguiente (todo en segundos).
++const TEASE = { delay: 1.2, duration: 6, gap: 6, shape: 0.11, freq: 0.03, noise: 0.12, magnet: 1 };
++
++// Cada movimiento es distinto: un imán invisible pasa por encima del metal líquido desde otro
++// ángulo (angle: dirección del recorrido en radianes; off: por dónde pasa; lift: qué tan lejos
++// de la superficie; pull: fuerza de la atracción; shape: cuánto se deforma; freqDir: si la
++// frecuencia sube o baja). El tercero es el más fuerte. Se repiten en orden.
++const VARIANTS = [
++  { angle: 0.15, off: 0.3, lift: 0.0, pull: 1.0, shape: 1.0, freqDir: 1 }, // izquierda → derecha, por arriba
++  { angle: 3.5, off: -0.25, lift: 0.1, pull: 0.9, shape: 0.9, freqDir: -1 }, // derecha → izquierda, por abajo
++  { angle: 0.95, off: -0.2, lift: -0.15, pull: 1.7, shape: 1.2, freqDir: 1 }, // diagonal ascendente, el más fuerte
++  { angle: -1.45, off: 0.2, lift: 0.0, pull: 0.85, shape: 0.9, freqDir: -1 }, // de arriba hacia abajo
++];
++
+ // Inclinación de los anillos. La esfera se alinea con ella al aplanarse.
+ const RINGS_TILT_X = -0.95;
+ const RINGS_TILT_Y = -0.25;
+@@ -112,11 +130,25 @@ function Floating({ children }) {
+ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
+   const scrollRaw = useScrollRef();
+   const reduceMotion = useReduceMotion();
+-  const state = useRef({ presence: 0, scroll: 0, level: 0 });
++  const state = useRef({ presence: 0, scroll: 0, level: 0, shape: 0 });
++  const tease = useRef({ visible: false, start: null, nextAt: null, stopped: false, fade: 1, n: 0 });
++  const meshRef = useRef(null);
++  const magnetWorld = useRef(new Vector3(0, 0, 1));
++  const scratch = useRef({ target: new Vector3(), quat: new Quaternion() });
+   const wrap = useRef(null);
+   const viewportWidth = useThree((s) => s.viewport.width);
++  const canvas = useThree((s) => s.gl.domElement);
+   const fit = Math.min(1, viewportWidth / 3.6);
+ 
++  // La invitación solo corre mientras el visitante realmente ve la esfera.
++  useEffect(() => {
++    const observer = new IntersectionObserver(([entry]) => {
++      tease.current.visible = entry.intersectionRatio >= 0.4;
++    }, { threshold: [0.4] });
++    observer.observe(canvas);
++    return () => observer.disconnect();
++  }, [canvas]);
++
+   const material = useMemo(
+     () =>
+       new ShaderMaterial({
+@@ -130,6 +162,8 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
+           uAmplitude: { value: 0.65 },
+           uNoise: { value: 0 },
+           uShape: { value: 0 },
++          uMagnet: { value: 0 },
++          uMagnetDir: { value: new Vector3(0, 0, 1) },
+           uPointerDir: { value: new Vector3(0, 0, 1) },
+           uChrome: { value: new Color(CHROME) },
+           uFade: { value: 1 },
+@@ -148,15 +182,67 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
+     s.scroll += (scrollRaw.current - s.scroll) * smooth(4, dt);
+ 
+     u.uTime.value = reduceMotion ? 0 : st.clock.elapsedTime;
+-    u.uFrequency.value = (frequency - 40) / (880 - 40);
++    // Invitación: ola suave (0 → 1 → 0) que mueve forma, frecuencia y ruido por separado.
++    const T = tease.current;
++    const now = st.clock.elapsedTime;
++    if (T.visible && T.nextAt === null) T.nextAt = now + TEASE.delay;
++    let wave = 0;
++    let waveNoise = 0;
++    let progress = 0;
++    const V = VARIANTS[T.n % VARIANTS.length];
++    if (active) T.stopped = true;
++    if (!reduceMotion && !T.stopped) {
++      // Un movimiento nuevo solo arranca si la esfera está a la vista.
++      if (T.start === null && T.nextAt !== null && T.visible && now >= T.nextAt) T.start = now;
++      if (T.start !== null) {
++        const x = (now - T.start) / TEASE.duration;
++        if (x >= 1) {
++          T.start = null;
++          T.nextAt = now + TEASE.gap;
++          T.n += 1;
++        } else {
++          progress = x;
++          wave = Math.sin(Math.PI * x) ** 2;
++          waveNoise = Math.sin(Math.PI * Math.min(1, Math.max(0, x * 1.25 - 0.15))) ** 2;
++        }
++      }
++    }
++    // Si el visitante enciende el sonido, la invitación se retira con suavidad.
++    T.fade += ((active ? 0 : 1) - T.fade) * smooth(3, dt);
++    const teaseShape = wave * T.fade * TEASE.shape * V.shape;
++
++    const baseFreq = (frequency - 40) / (880 - 40);
++    // La frecuencia se queda dentro de su banda para que los lóbulos no "salten".
++    const ceiling = (Math.floor(baseFreq * 10) + 1) / 10 - 0.003;
++    const floorBand = Math.floor(baseFreq * 10) / 10 + 0.003;
++    u.uFrequency.value = Math.max(
++      Math.min(baseFreq, floorBand),
++      Math.min(baseFreq + wave * T.fade * TEASE.freq * V.freqDir, Math.max(baseFreq, ceiling))
++    );
++
++    // Imán: sigue una trayectoria curva sobre la esfera y la superficie lo persigue con retraso.
++    const { target, quat } = scratch.current;
++    const travel = -1 + 2 * smoothstep(0, 1, progress);
++    target.set(
++      Math.cos(V.angle) * travel * 1.15 - Math.sin(V.angle) * V.off,
++      Math.sin(V.angle) * travel * 1.15 + Math.cos(V.angle) * V.off,
++      0.8 + V.lift
++    ).normalize();
++    magnetWorld.current.lerp(target, smooth(5, dt)).normalize();
++    if (meshRef.current) {
++      meshRef.current.getWorldQuaternion(quat).invert();
++      u.uMagnetDir.value.copy(magnetWorld.current).applyQuaternion(quat);
++    }
++    u.uMagnet.value = Math.sin(Math.PI * progress) ** 1.2 * T.fade * V.pull * TEASE.magnet;
+     // Con sonido, la energía del audio empuja la amplitud y el tamaño.
+     const level = reduceMotion ? 0 : sound?.current?.level() ?? 0;
+     s.level += (level - s.level) * smooth(14, dt);
+     u.uAmplitude.value = amplitude * (1 - 0.3 * Math.min(1, s.level * 4)) + s.level * 0.9;
+-    u.uNoise.value += ((reduceMotion ? 0 : noise) - u.uNoise.value) * smooth(8, dt);
++    u.uNoise.value += ((reduceMotion ? 0 : noise + waveNoise * T.fade * TEASE.noise) - u.uNoise.value) * smooth(8, dt);
+     // 0 = esfera perfecta (sonido apagado), 1 = figura cimática.
+     const shape = active ? 1 : 0;
+-    u.uShape.value = reduceMotion ? shape : u.uShape.value + (shape - u.uShape.value) * smooth(4, dt);
++    s.shape = reduceMotion ? shape : s.shape + (shape - s.shape) * smooth(4, dt);
++    u.uShape.value = Math.max(s.shape, teaseShape);
+     u.uPresence.value = s.presence;
+     u.uScroll.value = reduceMotion ? 0 : s.scroll;
+     u.uPointerDir.value.set(pointer.current.x * 2.2, -pointer.current.y * 2.2, 1).normalize();
+@@ -171,14 +257,14 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
+     // La escultura se desplaza suavemente hacia el cursor.
+     w.position.set(reduceMotion ? 0 : pointer.current.x * 0.5, reduceMotion ? 0 : -pointer.current.y * 0.35, 0);
+     w.rotation.set(RINGS_TILT_X * e, RINGS_TILT_Y * e, 0);
+-    const beat = 1 + s.level * 0.08;
++    const beat = 1 + s.level * 0.08 + teaseShape * 0.05;
+     w.scale.set((1 + 0.2 * e) * beat, (1 + 0.2 * e) * beat, Math.max(1 - e, 0.001) * beat);
+   });
+ 
+   return (
+     <group ref={wrap}>
+       <group scale={1.28 * fit}>
+-        <mesh material={material}>
++        <mesh ref={meshRef} material={material}>
+           <icosahedronGeometry args={[1, 32]} />
+         </mesh>
+       </group>
+diff --git a/src/lib/cymaticShaders.js b/src/lib/cymaticShaders.js
+index c23b8b9..31929db 100644
+--- a/src/lib/cymaticShaders.js
++++ b/src/lib/cymaticShaders.js
+@@ -9,6 +9,8 @@ uniform float uShape;
+ uniform float uPresence;
+ uniform float uScroll;
+ uniform vec3 uPointerDir;
++uniform vec3 uMagnetDir;
++uniform float uMagnet;
+ varying vec3 vNormalV;
+ varying vec3 vPosV;
+ varying float vPattern;
+@@ -43,17 +45,25 @@ float poke(vec3 d) {
+   return pow(max(dot(d, normalize(uPointerDir)), 0.0), 6.0) * uPresence * 0.2;
+ }
+ 
++// Imán que pasa por encima: el metal se eleva hacia él y deja un rizado suave a su alrededor.
++float magnet(vec3 d) {
++  float a = acos(clamp(dot(d, normalize(uMagnetDir)), -1.0, 1.0));
++  float pull = exp(-a * a * 2.4) * 0.04;
++  float ripple = sin(a * 9.0 - uTime * 3.5) * exp(-a * a * 1.6) * 0.007;
++  return (pull + ripple) * uMagnet;
++}
++
+ void main() {
+   vec3 d = normalize(position);
+   vec3 up = abs(d.y) > 0.99 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
+   vec3 tangent = normalize(cross(up, d));
+   vec3 bitangent = cross(d, tangent);
+   float e = 0.012;
+-  vec3 p0 = d * (1.0 + field(d) * uShape + poke(d));
++  vec3 p0 = d * (1.0 + field(d) * uShape + poke(d) + magnet(d));
+   vec3 d1 = normalize(d + tangent * e);
+   vec3 d2 = normalize(d + bitangent * e);
+-  vec3 p1 = d1 * (1.0 + field(d1) * uShape + poke(d1));
+-  vec3 p2 = d2 * (1.0 + field(d2) * uShape + poke(d2));
++  vec3 p1 = d1 * (1.0 + field(d1) * uShape + poke(d1) + magnet(d1));
++  vec3 p2 = d2 * (1.0 + field(d2) * uShape + poke(d2) + magnet(d2));
+   vec3 n = normalize(cross(p1 - p0, p2 - p0));
+   if (dot(n, d) < 0.0) n = -n;
+   vec4 mv = modelViewMatrix * vec4(p0, 1.0);

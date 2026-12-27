@@ -18,7 +18,11 @@ float resonance(vec3 d) {
   float latitude = asin(clamp(d.y, -1.0, 1.0));
   float bands = 3.0 + uFrequency * 13.0;
   float radial = sin((latitude + 1.5707963) * bands);
-  float angular = cos(theta * (2.0 + floor(uFrequency * 10.0)));
+  // Los lóbulos deben ser un número entero (si no, se abre una costura),
+  // así que antes de cada cambio se funde una figura con la siguiente.
+  float steps = uFrequency * 10.0;
+  float lobes = 2.0 + floor(steps);
+  float angular = mix(cos(theta * lobes), cos(theta * (lobes + 1.0)), smoothstep(0.6, 1.0, fract(steps)));
   float interference = radial * angular;
   float rings = sin(length(d.xz) * (8.0 + uFrequency * 28.0) - uTime * 0.22);
   return interference * 0.72 + rings * 0.18;

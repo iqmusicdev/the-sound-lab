@@ -27,16 +27,19 @@ export function useJourney(wrapRef, sectionRef, stageRef, onLeaveStart) {
     let length = 1;
     let toCenter = { x: 0, y: 0 };
 
-    const vars = ["--j-ui", "--j-sand", "--j-hole", "--j-zoom", "--j-x", "--j-y"];
+    const vars = ["--j-ui", "--j-sand", "--j-stay", "--j-zoom", "--j-x", "--j-y"];
 
     function paint() {
       const p = journey.p;
       const move = ramp(0.05, 0.6, p);
       const set = (k, v) => wrap.style.setProperty(k, v);
       set("--j-ui", 1 - ramp(0.02, 0.3, p));
-      set("--j-sand", 1 - ramp(0.15, 0.75, p)); // la arena se desvanece...
-      set("--j-hole", `${ramp(0.05, 0.75, p) * 120}%`); // ...abriéndose desde el centro
-      set("--j-zoom", 1 + p * 0.3);
+      // La arena acompaña toda la transición y se funde cuando Music ya está llegando.
+      const vh = window.innerHeight;
+      const after = (window.scrollY - start - length) / vh; // 0 = fin del viaje, en pantallas
+      set("--j-sand", 1 - ramp(-0.3, 0.4, after));
+      set("--j-stay", `${Math.min(0.4, Math.max(0, after)) * vh}px`); // no sube con el Hero
+      set("--j-zoom", 1 + p * 0.2);
       set("--j-x", `${toCenter.x * move}px`);
       set("--j-y", `${toCenter.y * move}px`);
       wrap.classList.toggle("journey--away", p > 0.2);

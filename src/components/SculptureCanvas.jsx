@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Color, DoubleSide, ShaderMaterial, TorusGeometry, Vector3 } from "three";
 import { CHROME_FRAG, DISSOLVE_FRAG, RINGS_VERT } from "../lib/sculptureShaders.js";
 import { CYMATIC_VERT } from "../lib/cymaticShaders.js";
-import { journey, ramp } from "../lib/journey.js";
+import { journey, ramp, TIMELINE } from "../lib/journey.js";
 
 const CHROME = "#d8d8d8"; // reflejo neutro para el cromo monocromático
 
@@ -95,7 +95,7 @@ function Floating({ children, rotate = true, offsetY = 0, dissolves = false }) {
     // Cuando la escultura sube, el charco se hace más pequeño y tenue (está más lejos).
     const k = 1 - p * 0.10;
     glow.current.scale.set(2.6 * k, 0.26 * k, 1);
-    const gone = dissolves ? ramp(0.4, 0.75, journey.p) : 0; // la sombra se va con la esfera
+    const gone = dissolves ? ramp(...TIMELINE.dissolve, journey.p) : 0; // la sombra se va con la esfera
     material.uniforms.uOpacity.value = 0.16 * (1 - p * 0.35) * (1 - gone);
   });
 
@@ -154,8 +154,8 @@ function Liquid({ pointer, frequency, amplitude, noise, sound, active }) {
 
     u.uTime.value = reduceMotion ? 0 : st.clock.elapsedTime;
     // Viaje de scroll: primero la esfera se "carga" (sube frecuencia y ruido) y luego se deshace.
-    const charge = ramp(0.03, 0.45, journey.p);
-    const dissolve = ramp(0.25, 0.75, journey.p);
+    const charge = ramp(...TIMELINE.charge, journey.p);
+    const dissolve = ramp(...TIMELINE.dissolve, journey.p);
     u.uDissolve.value = dissolve;
     // La frecuencia persigue su destino para que el slider no produzca saltos.
     const tone = (frequency - 40) / (880 - 40);
@@ -180,7 +180,9 @@ function Liquid({ pointer, frequency, amplitude, noise, sound, active }) {
     // La escultura se desplaza suavemente hacia el cursor.
     w.position.set(reduceMotion ? 0 : pointer.current.x * 0.5, reduceMotion ? 0 : -pointer.current.y * 0.35, 0);
     const beat = 1 + s.level * 0.08;
-    w.scale.setScalar(beat);
+    // Contracción antes del estallido.
+    const inhale = ramp(...TIMELINE.inhale, journey.p);
+    w.scale.setScalar(beat * (1 - 0.22 * inhale));
   });
 
   return (

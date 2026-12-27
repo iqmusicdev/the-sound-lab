@@ -999,9 +999,18 @@ main { overflow-x: clip; }
 
 /* Music sube mientras la esfera termina de deshacerse, sin dejar una pantalla vacía */
 .journey--on + .music-section {
-  margin-top: -60vh;
+  margin-top: -45vh;
   position: relative;
   z-index: 1;
   background: transparent;
   border-top: 0;
 }
+
+/* Estallido de arena a pantalla completa (src/components/SandBurst.jsx) */
+.sand-burst { position: fixed; inset: 0; z-index: 40; pointer-events: none; visibility: hidden; overflow: hidden; }
+.sand-burst canvas { pointer-events: none; }
+.sand-burst__wave {
+  position: absolute; left: 50%; top: 50%; width: 60vmax; height: 60vmax; margin: -30vmax 0 0 -30vmax;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.8); box-shadow: 0 0 40px rgba(255,255,255,.25); opacity: 0;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

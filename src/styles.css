@@ -1028,3 +1028,46 @@ main { overflow-x: clip; }
 .experiment-card,
 .experiment-art,
 .spotify-player { background: var(--card); }
+
+/* TSL-01 (src/components/Tsl01.jsx) */
+.tsl01 { border: 1px solid #292929; background: var(--card); margin-bottom: 18px; }
+.tsl01-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 14px 18px; border-bottom: 1px solid #262626; color: #888; font: 9px var(--mono); letter-spacing: .16em; }
+.tsl01-body { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 28px; padding: 22px; align-items: center; }
+.tsl01-sand { width: 100%; aspect-ratio: 1; display: block; border: 1px solid #262626; background: var(--bg); }
+.tsl01-panel { display: grid; gap: 22px; min-width: 0; }
+.tsl01 button { font: 9px var(--mono); letter-spacing: .14em; color: #999; background: none; border: 1px solid #333; cursor: pointer; touch-action: manipulation; }
+.tsl01 button:hover { border-color: #888; color: #f2f2ef; }
+.tsl01-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tsl01-row button { padding: 11px 16px; border-radius: 999px; }
+.tsl01 .tsl01-play { min-width: 96px; color: #f2f2ef; border-color: #f2f2ef; }
+.tsl01 .tsl01-play.on { background: #f2f2ef; color: #111; }
+.tsl01-grid { display: grid; gap: 7px; }
+.tsl01-track { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: center; gap: 8px; color: #777; font: 8px var(--mono); letter-spacing: .12em; }
+.tsl01-track > div { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
+.tsl01 .tsl01-track button { height: 30px; padding: 0; border-color: #2a2a2a; }
+.tsl01 .tsl01-track button.beat { border-color: #444; }
+.tsl01 .tsl01-track button.on { background: #cfcfcb; border-color: #cfcfcb; }
+.tsl01 .tsl01-track button.now { border-color: #fff; background: #333; }
+.tsl01 .tsl01-track button.on.now { background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.5); }
+.tsl01-knobs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.tsl01-knobs span { display: flex; justify-content: space-between; color: #888; font: 9px var(--mono); letter-spacing: .12em; }
+.tsl01-knobs output { color: #f2f2ef; }
+.tsl01-knobs input { width: 100%; accent-color: #e8e8e4; }
+.tsl01-keys { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.tsl01 .tsl01-keys button { height: 76px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; padding-bottom: 9px; font-size: 13px; user-select: none; }
+.tsl01-keys small { color: #666; font-size: 8px; }
+.tsl01 .tsl01-keys button.on { background: #f2f2ef; color: #111; }
+.lab-grid.lab-grid--soon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lab-grid--soon .experiment-art { height: 170px; }
+.experiment-card__soon { display: block; margin-top: 18px; color: #666; font: 8px var(--mono); letter-spacing: .16em; }
+@media (max-width: 900px) {
+  .tsl01-body { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+  .tsl01-sand { max-width: 380px; margin: 0 auto; }
+}
+@media (max-width: 760px) {
+  .lab-grid.lab-grid--soon { grid-template-columns: 1fr; }
+  .tsl01-track > div { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .tsl01-knobs { grid-template-columns: 1fr; gap: 12px; }
+  .tsl01-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tsl01 .tsl01-keys button { height: 58px; }
+}

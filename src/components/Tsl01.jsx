@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import ChladniSand from "./ChladniSand.jsx";
+import { savePoster } from "../lib/poster.js";
 import { createTsl01, NOTES, STEPS, TRACKS, startPattern } from "../lib/tsl01.js";
 
 const emptyPattern = () => TRACKS.map(() => Array(STEPS).fill(false));
@@ -105,6 +106,9 @@ export default function Tsl01() {
             </button>
             <button type="button" onClick={() => setPattern(emptyPattern())}>CLEAR</button>
             <button type="button" onClick={() => setPattern(startPattern())}>RESET</button>
+            <button type="button" onClick={() => savePoster({ sand: box.current.querySelector(".tsl01-sand"), pattern, tempo: knobs.tempo, wave })}>
+              SAVE YOUR PATTERN ↓
+            </button>
           </div>
 
           <div className="tsl01-grid">

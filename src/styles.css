@@ -1071,3 +1071,10 @@ main { overflow-x: clip; }
   .tsl01-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tsl01 .tsl01-keys button { height: 58px; }
 }
+
+/* Frequency Field (src/components/FrequencyField.jsx) */
+.field-stage { position: relative; }
+.field-stage canvas { display: block; width: 100%; height: clamp(320px, 42vw, 460px); touch-action: none; cursor: crosshair; user-select: none; }
+.field-stage p { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; margin: 0; text-align: center; color: #c5c5c1; font: 11px var(--mono); letter-spacing: .18em; pointer-events: none; transition: opacity .3s; }
+.field-stage p small { color: #666; font-size: 9px; }
+.field-stage p.hide { opacity: 0; }

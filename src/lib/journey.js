@@ -1,5 +1,5 @@
 // Viaje de scroll Hero → Music: el Hero queda fijo mientras el scroll mueve la escena.
-// journey.p va de 0 (Hero normal) a 1 (la frase ya se desvaneció). La escena 3D lo lee cada frame.
+// journey.p va de 0 (Hero normal) a 1 (la frase ya se la llevó el viento). La escena 3D lo lee cada frame.
 import { useEffect } from "react";
 
 export const journey = { p: 0 };
@@ -18,8 +18,9 @@ export const TIMELINE = {
   dissolve: [0.275, 0.34], // la superficie se rompe
   burst: [0.28, 0.48], // los granos salen por toda la pantalla
   gather: [0.47, 0.66], // escriben la frase
-  solid: [0.66, 0.74], // la arena se funde en el título sólido
-  fade: [0.84, 0.93], // el título se desvanece completo
+  solid: [0.66, 0.72], // la arena se funde en el título sólido
+  melt: [0.77, 0.82], // el título vuelve a ser arena
+  wind: [0.82, 0.99], // el viento se la lleva
 };
 
 const DISTANCE = 2.6; // alturas de pantalla que dura el viaje (más = más lento)

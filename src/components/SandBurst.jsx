@@ -1,4 +1,5 @@
-// La esfera estalla en granos de arena, los granos escriben una frase que se vuelve sólida y se desvanece.
+// La esfera estalla en granos de arena; los granos escriben una frase, que se vuelve sólida,
+// regresa a arena y el viento se la lleva.
 // Todo depende de journey.p, así que al subir se devuelve.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
@@ -53,7 +54,7 @@ attribute vec4 aSeed;
 attribute vec2 aText;
 uniform float uP, uTime, uRadius, uDpr, uGrain;
 uniform vec2 uSize, uCenter;
-uniform vec4 uBurst, uGather, uSolid; // (inicio, fin, -, -)
+uniform vec4 uBurst, uGather, uSolid, uMelt, uWind; // (inicio, fin, -, -)
 varying float vAlpha;
 varying float vTone;
 
@@ -79,6 +80,12 @@ void main() {
   vec2 home = aText + vec2(sin(uTime * 2.0 + aSeed.x * 90.0), cos(uTime * 1.7 + aSeed.y * 90.0)) * 0.8;
   pos = mix(pos, home + swirl, g * isText);
 
+  // El viento se lleva la frase de izquierda a derecha.
+  float start = uWind.x + clamp(pos.x / uSize.x, 0.0, 1.0) * 0.05 + aSeed.y * 0.02;
+  float w = clamp((uP - start) / (uWind.y - start), 0.0, 1.0);
+  pos.x += w * w * uSize.x * (0.25 + 0.8 * aSeed.x);
+  pos.y += w * (sin(aSeed.z * 50.0 + uTime) * 70.0 - 50.0 * aSeed.y);
+
   gl_Position = vec4(pos.x / uSize.x * 2.0 - 1.0, 1.0 - pos.y / uSize.y * 2.0, 0.0, 1.0);
   // Los granos grandes se afinan al formar las letras, para que se lean nítidas.
   near *= 1.0 - g * isText;
@@ -86,8 +93,8 @@ void main() {
   gl_PointSize = size * uDpr * mix(1.0, uGrain, g * isText); // letras pequeñas, granos finos
   float dust = mix(1.0, 0.3, g * (1.0 - isText));
   // Al solidificarse el título, los granos se apagan dentro de las letras.
-  float solid = smoothstep(uSolid.x, uSolid.y, uP);
-  vAlpha = smoothstep(uBurst.x - 0.012, uBurst.x + 0.012, uP) * (1.0 - solid) * dust * (1.0 - near * 0.65);
+  float solid = smoothstep(uSolid.x, uSolid.y, uP) * (1.0 - smoothstep(uMelt.x, uMelt.y, uP));
+  vAlpha = smoothstep(uBurst.x - 0.012, uBurst.x + 0.012, uP) * (1.0 - solid) * (1.0 - w) * dust * (1.0 - near * 0.65);
   vTone = 0.55 + 0.45 * aSeed.x + g * isText * 0.3;
 }
 `;
@@ -153,6 +160,8 @@ function Grains({ stageRef }) {
           uBurst: { value: [...T.burst, 0, 0] },
           uGather: { value: [...T.gather, 0, 0] },
           uSolid: { value: [...T.solid, 0, 0] },
+          uMelt: { value: [...T.melt, 0, 0] },
+          uWind: { value: [...T.wind, 0, 0] },
         },
       }),
     []
@@ -225,7 +234,7 @@ export default function SandBurst({ stageRef }) {
       const w = ramp(T.burst[0], T.burst[1], p);
       wave.current.style.scale = 0.2 + w * 2.1;
       wave.current.style.opacity = on ? Math.sin(Math.PI * w) * 0.8 : 0;
-      title.current.style.opacity = ramp(...T.solid, p) * (1 - ramp(...T.fade, p));
+      title.current.style.opacity = ramp(...T.solid, p) * (1 - ramp(...T.melt, p));
       frame = requestAnimationFrame(tick);
     }
     frame = requestAnimationFrame(tick);

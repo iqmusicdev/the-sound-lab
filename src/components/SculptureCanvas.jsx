@@ -117,7 +117,7 @@ function Floating({ children, rotate = true, offsetY = 0, dissolves = false }) {
 function Liquid({ pointer, frequency, amplitude, noise, sound, active }) {
   const scrollRaw = useScrollRef();
   const reduceMotion = useReduceMotion();
-  const state = useRef({ presence: 0, scroll: 0, level: 0 });
+  const state = useRef({ presence: 0, scroll: 0, level: 0, lead: 0, on: 0, tone: null, noise: 0 });
   const wrap = useRef(null);
   const viewportWidth = useThree((s) => s.viewport.width);
   const fit = Math.min(1, viewportWidth / 3.6);
@@ -159,20 +159,29 @@ function Liquid({ pointer, frequency, amplitude, noise, sound, active }) {
     const charge = ramp(...TIMELINE.charge, journey.p);
     const dissolve = ramp(...TIMELINE.dissolve, journey.p);
     u.uDissolve.value = dissolve;
-    // La frecuencia persigue su destino para que el slider no produzca saltos.
+    // Encendido y apagado del sonido: una sola rampa que arranca y frena suave,
+    // para que forma, tamaño y ruido cambien a la vez y sin golpes.
+    const target = active ? 1 : 0;
+    s.lead += (target - s.lead) * smooth(4.5, dt);
+    s.on += (s.lead - s.on) * smooth(4.5, dt);
+    if (reduceMotion) s.on = target;
+    // FREQ y NOISE: dos suavizados en cadena, para que cada cambio arranque y frene suave.
+    const follow = reduceMotion ? 1 : smooth(5, dt);
     const tone = (frequency - 40) / (880 - 40);
-    const wantFrequency = tone + (0.85 - tone) * charge;
-    u.uFrequency.value += (wantFrequency - u.uFrequency.value) * (reduceMotion ? 1 : smooth(10, dt));
+    s.tone ??= { lead: tone, value: tone };
+    s.tone.lead += (tone - s.tone.lead) * follow;
+    s.tone.value += (s.tone.lead - s.tone.value) * follow;
+    u.uFrequency.value = s.tone.value + (0.85 - s.tone.value) * charge;
+    s.noise += (noise - s.noise) * follow;
     // Con sonido, la energía del audio empuja la amplitud y el tamaño.
-    const level = reduceMotion ? 0 : sound?.current?.level() ?? 0;
-    s.level += (level - s.level) * smooth(14, dt);
-    u.uAmplitude.value = amplitude * (1 - 0.3 * Math.min(1, s.level * 4)) + s.level * 0.9;
-    const wantNoise = reduceMotion ? 0 : noise + (1 - noise) * charge;
-    u.uNoise.value += (wantNoise - u.uNoise.value) * smooth(8, dt);
+    // Al apagar se conserva el último nivel y la rampa lo lleva a cero.
+    if (active && !reduceMotion) s.level += ((sound?.current?.level() ?? 0) - s.level) * smooth(6, dt);
+    const energy = s.level * s.on;
+    u.uAmplitude.value = amplitude * (1 - 0.3 * Math.min(1, energy * 4)) + energy * 0.9;
+    const heardNoise = s.noise * s.on;
+    u.uNoise.value += ((reduceMotion ? 0 : heardNoise + (1 - heardNoise) * charge) - u.uNoise.value) * follow;
     // 0 = esfera perfecta (sonido apagado), 1 = figura cimática.
-    const shape = active ? 1 : 0;
-    const wantShape = Math.max(shape, charge);
-    u.uShape.value = reduceMotion ? wantShape : u.uShape.value + (wantShape - u.uShape.value) * smooth(4, dt);
+    u.uShape.value = Math.max(s.on, charge);
     u.uPresence.value = s.presence;
     u.uScroll.value = reduceMotion ? 0 : s.scroll;
     u.uPointerDir.value.set(pointer.current.x * 2.2, -pointer.current.y * 2.2, 1).normalize();
@@ -181,7 +190,7 @@ function Liquid({ pointer, frequency, amplitude, noise, sound, active }) {
     w.visible = dissolve < 0.999;
     // La escultura se desplaza suavemente hacia el cursor.
     w.position.set(reduceMotion ? 0 : pointer.current.x * 0.5, reduceMotion ? 0 : -pointer.current.y * 0.35, 0);
-    const beat = 1 + s.level * 0.08;
+    const beat = 1 + energy * 0.08;
     // Contracción antes del estallido.
     const inhale = ramp(...TIMELINE.inhale, journey.p);
     w.scale.setScalar(beat * (1 - 0.22 * inhale));
@@ -312,7 +321,7 @@ export default function SculptureCanvas({ pointer, onReady, frequency = 420, amp
   }, []);
 
   return (
-    <div className="stage-canvas" ref={box}>
+    <div className="stage-canvas" ref={box} style={{ visibility: gone ? "hidden" : undefined }}>
       <Canvas
         frameloop={onScreen && !gone ? "always" : "never"}
         dpr={[1, isSmall() ? 1.5 : 2]}

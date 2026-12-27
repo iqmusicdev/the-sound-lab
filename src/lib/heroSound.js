@@ -13,7 +13,7 @@ export function createHeroSound(trackUrl) {
     const AC = window.AudioContext || window.webkitAudioContext;
     ctx = new AC();
     analyser = ctx.createAnalyser();
-    analyser.fftSize = 1024;
+    analyser.fftSize = 4096; // ventana larga: en tonos graves la medida no tiembla
     samples = new Uint8Array(analyser.fftSize);
     volume = ctx.createGain();
     analyser.connect(volume).connect(ctx.destination);

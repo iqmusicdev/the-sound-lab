@@ -15,19 +15,22 @@ varying vec3 vNormalV;
 varying vec3 vPosV;
 varying float vPattern;
 
+// Una figura fija de la serie (n entero: lóbulos sin costura).
+float figure(vec3 d, float theta, float latitude, float n) {
+  float f = n * 0.1;
+  float radial = sin((latitude + 1.5707963) * (3.0 + f * 13.0));
+  float angular = cos(theta * (2.0 + n));
+  float rings = sin(length(d.xz) * (8.0 + f * 28.0) - uTime * 0.22);
+  return radial * angular * 0.72 + rings * 0.18;
+}
+
 float resonance(vec3 d) {
   float theta = atan(d.z, d.x);
   float latitude = asin(clamp(d.y, -1.0, 1.0));
-  float bands = 3.0 + uFrequency * 13.0;
-  float radial = sin((latitude + 1.5707963) * bands);
-  // Los lóbulos deben ser un número entero (si no, se abre una costura),
-  // así que antes de cada cambio se funde una figura con la siguiente.
+  // La frecuencia no estira las ondas: funde cada figura con la siguiente.
   float steps = uFrequency * 10.0;
-  float lobes = 2.0 + floor(steps);
-  float angular = mix(cos(theta * lobes), cos(theta * (lobes + 1.0)), smoothstep(0.6, 1.0, fract(steps)));
-  float interference = radial * angular;
-  float rings = sin(length(d.xz) * (8.0 + uFrequency * 28.0) - uTime * 0.22);
-  return interference * 0.72 + rings * 0.18;
+  float n = floor(steps);
+  return mix(figure(d, theta, latitude, n), figure(d, theta, latitude, n + 1.0), smoothstep(0.0, 1.0, fract(steps)));
 }
 
 float field(vec3 d) {
@@ -38,7 +41,7 @@ float field(vec3 d) {
   float organicMotion = driftA * 0.035 + driftB * 0.018;
 
   // Pulso de resonancia discreto para que la superficie respire, no bombee.
-  float pulse = sin(uTime * 0.48 + uFrequency * 8.0) * 0.045;
+  float pulse = sin(uTime * 0.48) * 0.045;
   // Ruido blanco: rizado fino y rápido sobre la superficie.
   float grain = sin(d.x * 23.0 + uTime * 9.0) * sin(d.y * 27.0 - uTime * 11.0) * sin(d.z * 25.0 + uTime * 7.0);
   return grain * uNoise * 0.065 + pattern * uAmplitude * 0.19 + (pulse + organicMotion) * uAmplitude;

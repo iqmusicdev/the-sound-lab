@@ -19,8 +19,10 @@ function drawPhrase(ctx, width, height) {
   ctx.font = `700 ${size}px ${family}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillStyle = "#f5f5f0";
-  PHRASE.forEach((line, i) => ctx.fillText(line, width / 2, height / 2 + (i - 0.5) * size * 1.02));
+  PHRASE.forEach((line, i) => {
+    ctx.fillStyle = i === 1 ? "#777777" : "#f5f5f0"; // "MATTER." en gris, como "Sound & Design."
+    ctx.fillText(line, width / 2, height / 2 + (i - 0.5) * size * 1.02);
+  });
 }
 
 // Devuelve un punto al azar dentro de las letras para cada grano.
@@ -96,6 +98,9 @@ void main() {
   float solid = smoothstep(uSolid.x, uSolid.y, uP) * (1.0 - smoothstep(uMelt.x, uMelt.y, uP));
   vAlpha = smoothstep(uBurst.x - 0.012, uBurst.x + 0.012, uP) * (1.0 - solid) * (1.0 - w) * dust * (1.0 - near * 0.65);
   vTone = 0.55 + 0.45 * aSeed.x + g * isText * 0.3;
+  // Los granos de la segunda línea se vuelven grises al formar "MATTER.".
+  float second = step(uSize.y * 0.5, aText.y);
+  vTone = mix(vTone, min(vTone, 1.0) * 0.5, second * g * isText);
 }
 `;
 

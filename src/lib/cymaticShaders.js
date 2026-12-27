@@ -8,6 +8,8 @@ uniform float uNoise;
 uniform float uShape;
 uniform float uPresence;
 uniform float uScroll;
+uniform float uDissolve;
+varying vec3 vDir;
 uniform vec3 uPointerDir;
 varying vec3 vNormalV;
 varying vec3 vPosV;
@@ -60,6 +62,8 @@ void main() {
   vec3 p2 = d2 * (1.0 + field(d2) * uShape + poke(d2));
   vec3 n = normalize(cross(p1 - p0, p2 - p0));
   if (dot(n, d) < 0.0) n = -n;
+  vDir = d;
+  p0 *= 1.0 + uDissolve * 0.18; // la materia se expande mientras se deshace
   vec4 mv = modelViewMatrix * vec4(p0, 1.0);
   vNormalV = normalize(normalMatrix * n);
   vPosV = mv.xyz;

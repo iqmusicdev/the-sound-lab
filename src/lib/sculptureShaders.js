@@ -35,6 +35,37 @@ void main() {
 }
 `;
 
+// ---------- Disolución de la esfera (solo el Hero) ----------
+// Mismo cromo, pero la superficie se deshace en granos con un borde luminoso.
+export const DISSOLVE_FRAG = CHROME_FRAG.replace(
+  "void main() {",
+  `uniform float uDissolve;
+varying vec3 vDir;
+
+float hash(vec3 p) {
+  return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+}
+float grainNoise(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+    f.z
+  );
+}
+
+void main() {
+  float grain = grainNoise(vDir * 7.0) * 0.65 + grainNoise(vDir * 42.0) * 0.35;
+  float left = grain - uDissolve * 1.1 + 0.05;
+  if (uDissolve > 0.0 && left < 0.0) discard;`
+).replace(
+  "gl_FragColor = vec4(col * uFade, 1.0);",
+  `col += vec3(1.0) * (1.0 - smoothstep(0.0, 0.05, left)) * step(0.001, uDissolve) * 0.8;
+  gl_FragColor = vec4(col * uFade, 1.0);`
+);
+
 // ---------- Opción A: superficie líquida ----------
 const SNOISE = /* glsl */ `
 vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}

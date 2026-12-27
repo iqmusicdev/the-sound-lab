@@ -1,5 +1,5 @@
 // Viaje de scroll Hero → Music: el Hero queda fijo mientras el scroll mueve la escena.
-// journey.p va de 0 (Hero normal) a 1 (anillos en el centro). La escena 3D lo lee cada frame.
+// journey.p va de 0 (Hero normal) a 1 (esfera disuelta). La escena 3D lo lee cada frame.
 import { useEffect } from "react";
 
 export const journey = { p: 0 };
@@ -7,7 +7,7 @@ export const journey = { p: 0 };
 // En móvil y con "reducir movimiento" el Hero se comporta como siempre.
 export const JOURNEY_QUERY = "(min-width: 761px) and (prefers-reduced-motion: no-preference)";
 
-const DISTANCE = 1.6; // alturas de pantalla que dura el viaje (más = más lento)
+const DISTANCE = 1.4; // alturas de pantalla que dura el viaje (más = más lento)
 const FOLLOW = 0.14; // suavizado: cuánto se acerca al scroll en cada frame
 
 const clamp = (x) => Math.min(1, Math.max(0, x));

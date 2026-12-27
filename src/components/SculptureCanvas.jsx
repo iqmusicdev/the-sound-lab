@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Color, ShaderMaterial, TorusGeometry, Vector3 } from "three";
-import { CHROME_FRAG, RINGS_VERT } from "../lib/sculptureShaders.js";
+import { Color, DoubleSide, ShaderMaterial, TorusGeometry, Vector3 } from "three";
+import { CHROME_FRAG, DISSOLVE_FRAG, RINGS_VERT } from "../lib/sculptureShaders.js";
 import { CYMATIC_VERT } from "../lib/cymaticShaders.js";
-import { journey, ramp, JOURNEY_QUERY } from "../lib/journey.js";
+import { journey, ramp } from "../lib/journey.js";
 
 const CHROME = "#d8d8d8"; // reflejo neutro para el cromo monocromático
 
@@ -14,10 +14,6 @@ const smoothstep = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
   return t * t * (3 - 2 * t);
 };
-
-// Inclinación de transición de la esfera (se conserva para no alterar el Hero).
-const LIQUID_TILT_X = -0.95;
-const LIQUID_TILT_Y = -0.25;
 
 // Inclinación de los anillos: menos acostados y con caída visual hacia la izquierda.
 const RINGS_TILT_X = -0.65;
@@ -66,7 +62,7 @@ void main() {
 }
 `;
 
-function Floating({ children, rotate = true, offsetY = 0 }) {
+function Floating({ children, rotate = true, offsetY = 0, dissolves = false }) {
   const body = useRef(null);
   const glow = useRef(null);
   const reduceMotion = useReduceMotion();
@@ -99,7 +95,8 @@ function Floating({ children, rotate = true, offsetY = 0 }) {
     // Cuando la escultura sube, el charco se hace más pequeño y tenue (está más lejos).
     const k = 1 - p * 0.10;
     glow.current.scale.set(2.6 * k, 0.26 * k, 1);
-    material.uniforms.uOpacity.value = 0.16 * (1 - p * 0.35);
+    const gone = dissolves ? ramp(0.4, 0.75, journey.p) : 0; // la sombra se va con la esfera
+    material.uniforms.uOpacity.value = 0.16 * (1 - p * 0.35) * (1 - gone);
   });
 
   return (
@@ -115,7 +112,7 @@ function Floating({ children, rotate = true, offsetY = 0 }) {
 // ---------------------------------------------------------------------------
 // Opción A: superficie líquida
 // ---------------------------------------------------------------------------
-function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
+function Liquid({ pointer, frequency, amplitude, noise, sound, active }) {
   const scrollRaw = useScrollRef();
   const reduceMotion = useReduceMotion();
   const state = useRef({ presence: 0, scroll: 0, level: 0 });
@@ -127,8 +124,10 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
     () =>
       new ShaderMaterial({
         vertexShader: CYMATIC_VERT,
-        fragmentShader: CHROME_FRAG,
+        fragmentShader: DISSOLVE_FRAG,
+        side: DoubleSide, // al abrirse se ve el interior de la esfera
         uniforms: {
+          uDissolve: { value: 0 },
           uTime: { value: 0 },
           uPresence: { value: 0 },
           uScroll: { value: 0 },
@@ -154,31 +153,34 @@ function Liquid({ pointer, mix, frequency, amplitude, noise, sound, active }) {
     s.scroll += (scrollRaw.current - s.scroll) * smooth(4, dt);
 
     u.uTime.value = reduceMotion ? 0 : st.clock.elapsedTime;
-    u.uFrequency.value = (frequency - 40) / (880 - 40);
+    // Viaje de scroll: primero la esfera se "carga" (sube frecuencia y ruido) y luego se deshace.
+    const charge = ramp(0.03, 0.45, journey.p);
+    const dissolve = ramp(0.25, 0.75, journey.p);
+    u.uDissolve.value = dissolve;
+    // La frecuencia persigue su destino para que el slider no produzca saltos.
+    const tone = (frequency - 40) / (880 - 40);
+    const wantFrequency = tone + (0.85 - tone) * charge;
+    u.uFrequency.value += (wantFrequency - u.uFrequency.value) * (reduceMotion ? 1 : smooth(10, dt));
     // Con sonido, la energía del audio empuja la amplitud y el tamaño.
     const level = reduceMotion ? 0 : sound?.current?.level() ?? 0;
     s.level += (level - s.level) * smooth(14, dt);
     u.uAmplitude.value = amplitude * (1 - 0.3 * Math.min(1, s.level * 4)) + s.level * 0.9;
-    u.uNoise.value += ((reduceMotion ? 0 : noise) - u.uNoise.value) * smooth(8, dt);
+    const wantNoise = reduceMotion ? 0 : noise + (1 - noise) * charge;
+    u.uNoise.value += (wantNoise - u.uNoise.value) * smooth(8, dt);
     // 0 = esfera perfecta (sonido apagado), 1 = figura cimática.
     const shape = active ? 1 : 0;
-    u.uShape.value = reduceMotion ? shape : u.uShape.value + (shape - u.uShape.value) * smooth(4, dt);
+    const wantShape = Math.max(shape, charge);
+    u.uShape.value = reduceMotion ? wantShape : u.uShape.value + (wantShape - u.uShape.value) * smooth(4, dt);
     u.uPresence.value = s.presence;
     u.uScroll.value = reduceMotion ? 0 : s.scroll;
     u.uPointerDir.value.set(pointer.current.x * 2.2, -pointer.current.y * 2.2, 1).normalize();
 
-    // Transición: la esfera se inclina hasta el plano de los anillos y se aplana en un disco
-    // (primera mitad del recorrido), luego desaparece para dejar paso a los anillos.
-    const m = mix.current;
-    const e = smoothstep(0, 0.55, m);
-    u.uFade.value = 1 - 0.8 * e; // se oscurece mientras se aplana, sin destello blanco
     const w = wrap.current;
-    w.visible = m < 0.55;
+    w.visible = dissolve < 0.999;
     // La escultura se desplaza suavemente hacia el cursor.
     w.position.set(reduceMotion ? 0 : pointer.current.x * 0.5, reduceMotion ? 0 : -pointer.current.y * 0.35, 0);
-    w.rotation.set(RINGS_TILT_X * e, RINGS_TILT_Y * e, 0);
     const beat = 1 + s.level * 0.08;
-    w.scale.set((1 + 0.2 * e) * beat, (1 + 0.2 * e) * beat, Math.max(1 - e, 0.001) * beat);
+    w.scale.setScalar(beat);
   });
 
   return (
@@ -279,33 +281,12 @@ function Rings({ pointer, mix }) {
 }
 
 // ---------------------------------------------------------------------------
-// Escultura: las dos formas montadas a la vez, unidas por un valor de transición
-//   0 = líquida   1 = anillos
+// Escultura del Hero
 // ---------------------------------------------------------------------------
-const TRANSITION_SECONDS = 1.3;
-
-function Sculpture({ pointer, frequency, amplitude, noise, sound, active }) {
-  const reduceMotion = useReduceMotion();
-  const mix = useRef(0);
-  const [withRings] = useState(() => window.matchMedia(JOURNEY_QUERY).matches);
-
-  useFrame((_, delta) => {
-    const target = ramp(0.2, 0.95, journey.p); // el scroll convierte la esfera en anillos
-    const dt = Math.min(delta, 0.05);
-    if (reduceMotion) {
-      mix.current = target; // sin animación: cambio directo
-    } else {
-      // Velocidad constante: la curva suave la aplica cada forma con smoothstep.
-      const diff = target - mix.current;
-      const step = dt / TRANSITION_SECONDS;
-      mix.current += Math.sign(diff) * Math.min(Math.abs(diff), step);
-    }
-  });
-
+function Sculpture(props) {
   return (
-    <Floating>
-      <Liquid pointer={pointer} mix={mix} frequency={frequency} amplitude={amplitude} noise={noise} sound={sound} active={active} />
-      {withRings && <Rings pointer={pointer} mix={mix} />}
+    <Floating dissolves>
+      <Liquid {...props} />
     </Floating>
   );
 }

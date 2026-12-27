@@ -5,8 +5,11 @@ import Store from "./sections/Store.jsx";
 import Lab from "./sections/Lab.jsx";
 import About from "./sections/About.jsx";
 import Footer from "./components/Footer.jsx";
+import { useReveal } from "./lib/reveal.js";
 
 export default function App() {
+  useReveal();
+
   return (
     <>
       <Header />

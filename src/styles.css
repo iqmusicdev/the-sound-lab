@@ -997,8 +997,8 @@ main { overflow-x: clip; }
   scale: var(--j-zoom, 1);
 }
 
-/* Store sube mientras la esfera termina de deshacerse, sin dejar una pantalla vacía */
-.journey--on + .store-section {
+/* Lab sube mientras la esfera termina de deshacerse, sin dejar una pantalla vacía */
+.journey--on + .lab-section {
   margin-top: -45vh;
   position: relative;
   z-index: 1;
@@ -1009,6 +1009,7 @@ main { overflow-x: clip; }
 /* Estallido de arena a pantalla completa (src/components/SandBurst.jsx) */
 .sand-burst { position: fixed; inset: 0; z-index: 40; pointer-events: none; visibility: hidden; overflow: hidden; }
 .sand-burst canvas { pointer-events: none; }
+.sand-burst__title { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
 .sand-burst__wave {
   position: absolute; left: 50%; top: 50%; width: 60vmax; height: 60vmax; margin: -30vmax 0 0 -30vmax;
   border-radius: 50%; border: 1px solid rgba(255,255,255,.8); box-shadow: 0 0 40px rgba(255,255,255,.25); opacity: 0;
@@ -1018,7 +1019,7 @@ main { overflow-x: clip; }
 /* Viaje en el celular: el Hero conserva su altura natural */
 @media (max-width: 760px) {
   .journey--on > .hero { min-height: auto; }
-  .journey--on + .store-section { margin-top: -45vh; margin-top: -45svh; }
+  .journey--on + .lab-section { margin-top: -45vh; margin-top: -45svh; }
 }
 .sand-burst { height: 100lvh; bottom: auto; } /* no cambia de tamaño con la barra del navegador */
 
@@ -1104,3 +1105,4 @@ main { overflow-x: clip; }
 .player-list span, .player-list em { font: normal 9px var(--mono); letter-spacing: .12em; color: #666; }
 .player-list strong { font-size: 14px; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 900px) { .player { width: 100%; max-width: 560px; margin: 0 auto; } }
+.journey--on + .lab-section > .section-wrap { background: transparent; } /* sin recuadro sobre la arena */

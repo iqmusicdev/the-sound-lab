@@ -3,8 +3,10 @@ import SceneBoundary from "../components/SceneBoundary.jsx";
 import CymaticControls from "../components/CymaticControls.jsx";
 import HeroBackground from "../components/HeroBackground.jsx";
 import { createHeroSound } from "../lib/heroSound.js";
+import { useJourney, JOURNEY_QUERY } from "../lib/journey.js";
 
 const SculptureCanvas = lazy(() => import("../components/SculptureCanvas.jsx"));
+const SandBurst = lazy(() => import("../components/SandBurst.jsx"));
 
 const MAX_ROTATE_Y = 24;
 const MAX_ROTATE_X = 18;
@@ -23,6 +25,21 @@ export default function Hero() {
   const [soundMode, setSoundMode] = useState("off");
   const soundRef = useRef(null);
   const sectionRef = useRef(null);
+  const journeyRef = useRef(null);
+  // El estallido solo existe donde hay viaje de scroll (escritorio, con movimiento).
+  const [withBurst, setWithBurst] = useState(() => window.matchMedia(JOURNEY_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia(JOURNEY_QUERY);
+    const update = () => setWithBurst(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  // Los controles se ocultan durante el viaje, así que el sonido se apaga con ellos.
+  useJourney(journeyRef, sectionRef, stageRef, () => {
+    soundRef.current?.play("off");
+    setSoundMode("off");
+  });
 
   function changeSound(mode) {
     soundRef.current ??= createHeroSound(TRACK_URL);
@@ -126,7 +143,8 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="hero section-wrap" id="home">
+    <div ref={journeyRef} className="journey" id="home">
+    <section ref={sectionRef} className="hero section-wrap">
       <HeroBackground />
       <div className="hero-copy">
         <p className="eyebrow"><span className="status-dot" /> MUSIC PRODUCER & CREATIVE DEVELOPER</p>
@@ -193,5 +211,16 @@ export default function Hero() {
         <span>DESIGN / SOUND / CODE</span>
       </div>
     </section>
+    {withBurst && (
+      <>
+        <p className="sr-only">Sound becomes matter.</p>
+        <SceneBoundary>
+          <Suspense fallback={null}>
+            <SandBurst stageRef={stageRef} />
+          </Suspense>
+        </SceneBoundary>
+      </>
+    )}
+    </div>
   );
 }

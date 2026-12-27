@@ -8,6 +8,8 @@ uniform float uNoise;
 uniform float uShape;
 uniform float uPresence;
 uniform float uScroll;
+uniform float uDissolve;
+varying vec3 vDir;
 uniform vec3 uPointerDir;
 varying vec3 vNormalV;
 varying vec3 vPosV;
@@ -18,7 +20,11 @@ float resonance(vec3 d) {
   float latitude = asin(clamp(d.y, -1.0, 1.0));
   float bands = 3.0 + uFrequency * 13.0;
   float radial = sin((latitude + 1.5707963) * bands);
-  float angular = cos(theta * (2.0 + floor(uFrequency * 10.0)));
+  // Los lóbulos deben ser un número entero (si no, se abre una costura),
+  // así que antes de cada cambio se funde una figura con la siguiente.
+  float steps = uFrequency * 10.0;
+  float lobes = 2.0 + floor(steps);
+  float angular = mix(cos(theta * lobes), cos(theta * (lobes + 1.0)), smoothstep(0.6, 1.0, fract(steps)));
   float interference = radial * angular;
   float rings = sin(length(d.xz) * (8.0 + uFrequency * 28.0) - uTime * 0.22);
   return interference * 0.72 + rings * 0.18;
@@ -56,6 +62,8 @@ void main() {
   vec3 p2 = d2 * (1.0 + field(d2) * uShape + poke(d2));
   vec3 n = normalize(cross(p1 - p0, p2 - p0));
   if (dot(n, d) < 0.0) n = -n;
+  vDir = d;
+  p0 *= 1.0 + uDissolve * 0.18; // la materia se expande mientras se deshace
   vec4 mv = modelViewMatrix * vec4(p0, 1.0);
   vNormalV = normalize(normalMatrix * n);
   vPosV = mv.xyz;

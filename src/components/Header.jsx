@@ -15,7 +15,7 @@ export default function Header() {
       <nav className="main-nav" aria-label="Main navigation">
         {links.map(([label, href]) => <a key={label} href={href}>{label}</a>)}
       </nav>
-      <span className="header-index">INDEPENDENT CREATIVE SPACE&nbsp; / &nbsp;001</span>
+      <span className="header-index">INDEPENDENT CREATIVE SPACE&nbsp;  &nbsp;</span>
     </header>
   );
 }

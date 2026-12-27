@@ -291,6 +291,8 @@ main > section,
 }
 .cymatic-control output {
   min-width: 4ch;
+  width: 4.9ch; /* ancho fijo (el de "880HZ"): el slider no se mueve al pasar de 99 a 100 */
+  white-space: nowrap;
   text-align: center;
   color: #f2f2ef;
   font-size: 13px;
@@ -445,8 +447,7 @@ main > section,
    THE SOUND LAB — full experience prototype / Store + Lab
    ========================================================= */
 .site-header {
-  position: sticky;
-  top: 0;
+  position: relative; /* se va con el scroll, no queda pegado */
   z-index: 50;
   min-height: 76px;
   background: rgba(11,11,11,.86);
@@ -459,8 +460,6 @@ main > section,
   height: 1px; background: #f2f2ef; transition: right .25s ease;
 }
 .main-nav a:hover::after { right: 0; }
-.hero { scroll-margin-top: 76px; }
-.music-section, .store-section, .lab-section, .about-section { scroll-margin-top: 76px; }
 .music-section { border-top: 1px solid rgba(255,255,255,.08); }
 
 /* Store */
@@ -977,3 +976,41 @@ main { overflow-x: clip; }
   .matter-object, .motion-object, .rhythm-object { animation: none !important; }
   .store-artwork__scene > div { transition: none !important; }
 }
+
+/* Viaje de scroll Hero → Music (ver src/lib/journey.js) */
+.journey { position: relative; scroll-margin-top: 76px; } /* "#home" vuelve arriba del todo */
+.journey--on > .hero { position: sticky; min-height: max(760px, 100vh); }
+.journey--on .hero-copy,
+.journey--on .hero-meta,
+.journey--on .cymatic-controls,
+.journey--on .stage-switch,
+.journey--on .stage-frequency,
+.journey--on .stage-readout { opacity: var(--j-ui, 1); }
+.journey--away .hero-copy,
+.journey--away .hero-meta,
+.journey--away .cymatic-controls,
+.journey--away .stage-switch { visibility: hidden; }
+.journey--on .sculpture-stage { z-index: 3; translate: var(--j-x, 0) var(--j-y, 0); }
+.journey--on .hero-background {
+  opacity: calc(.5 * var(--j-sand, 1));
+  translate: 0 var(--j-stay, 0px);
+  scale: var(--j-zoom, 1);
+}
+
+/* Music sube mientras la esfera termina de deshacerse, sin dejar una pantalla vacía */
+.journey--on + .music-section {
+  margin-top: -45vh;
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  border-top: 0;
+}
+
+/* Estallido de arena a pantalla completa (src/components/SandBurst.jsx) */
+.sand-burst { position: fixed; inset: 0; z-index: 40; pointer-events: none; visibility: hidden; overflow: hidden; }
+.sand-burst canvas { pointer-events: none; }
+.sand-burst__wave {
+  position: absolute; left: 50%; top: 50%; width: 60vmax; height: 60vmax; margin: -30vmax 0 0 -30vmax;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.8); box-shadow: 0 0 40px rgba(255,255,255,.25); opacity: 0;
+}
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

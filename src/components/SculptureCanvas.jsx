@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Color, ShaderMaterial, TorusGeometry, Vector3 } from "three";
 import { CHROME_FRAG, RINGS_VERT } from "../lib/sculptureShaders.js";
 import { CYMATIC_VERT } from "../lib/cymaticShaders.js";
+import { journey, ramp, JOURNEY_QUERY } from "../lib/journey.js";
 
 const CHROME = "#d8d8d8"; // reflejo neutro para el cromo monocromático
 
@@ -286,9 +287,10 @@ const TRANSITION_SECONDS = 1.3;
 function Sculpture({ pointer, frequency, amplitude, noise, sound, active }) {
   const reduceMotion = useReduceMotion();
   const mix = useRef(0);
+  const [withRings] = useState(() => window.matchMedia(JOURNEY_QUERY).matches);
 
   useFrame((_, delta) => {
-    const target = 0;
+    const target = ramp(0.2, 0.95, journey.p); // el scroll convierte la esfera en anillos
     const dt = Math.min(delta, 0.05);
     if (reduceMotion) {
       mix.current = target; // sin animación: cambio directo
@@ -303,6 +305,7 @@ function Sculpture({ pointer, frequency, amplitude, noise, sound, active }) {
   return (
     <Floating>
       <Liquid pointer={pointer} mix={mix} frequency={frequency} amplitude={amplitude} noise={noise} sound={sound} active={active} />
+      {withRings && <Rings pointer={pointer} mix={mix} />}
     </Floating>
   );
 }

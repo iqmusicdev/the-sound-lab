@@ -979,3 +979,26 @@ main { overflow-x: clip; }
   .matter-object, .motion-object, .rhythm-object { animation: none !important; }
   .store-artwork__scene > div { transition: none !important; }
 }
+
+/* Viaje de scroll Hero → Music (ver src/lib/journey.js) */
+.journey { position: relative; scroll-margin-top: 76px; }
+.journey--on > .hero { position: sticky; min-height: max(760px, 100vh); }
+.journey--on .hero-copy,
+.journey--on .hero-meta,
+.journey--on .cymatic-controls,
+.journey--on .stage-switch,
+.journey--on .stage-frequency,
+.journey--on .stage-readout { opacity: var(--j-ui, 1); }
+.journey--away .hero-copy,
+.journey--away .hero-meta,
+.journey--away .cymatic-controls,
+.journey--away .stage-switch { visibility: hidden; }
+.journey--on .sculpture-stage { z-index: 3; translate: var(--j-x, 0) var(--j-y, 0); }
+.journey--on .hero-background {
+  opacity: calc(.5 * var(--j-sand, 1));
+  scale: var(--j-zoom, 1);
+  -webkit-mask-image: radial-gradient(circle at 50% 45%, transparent calc(var(--j-hole, 0%) - 30%), #000 var(--j-hole, 0%)), linear-gradient(to bottom, #000 60%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: radial-gradient(circle at 50% 45%, transparent calc(var(--j-hole, 0%) - 30%), #000 var(--j-hole, 0%)), linear-gradient(to bottom, #000 60%, transparent);
+  mask-composite: intersect;
+}

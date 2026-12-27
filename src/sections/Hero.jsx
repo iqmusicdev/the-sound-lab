@@ -3,6 +3,7 @@ import SceneBoundary from "../components/SceneBoundary.jsx";
 import CymaticControls from "../components/CymaticControls.jsx";
 import HeroBackground from "../components/HeroBackground.jsx";
 import { createHeroSound } from "../lib/heroSound.js";
+import { useJourney } from "../lib/journey.js";
 
 const SculptureCanvas = lazy(() => import("../components/SculptureCanvas.jsx"));
 
@@ -23,6 +24,13 @@ export default function Hero() {
   const [soundMode, setSoundMode] = useState("off");
   const soundRef = useRef(null);
   const sectionRef = useRef(null);
+  const journeyRef = useRef(null);
+
+  // Los controles se ocultan durante el viaje, así que el sonido se apaga con ellos.
+  useJourney(journeyRef, sectionRef, stageRef, () => {
+    soundRef.current?.play("off");
+    setSoundMode("off");
+  });
 
   function changeSound(mode) {
     soundRef.current ??= createHeroSound(TRACK_URL);
@@ -126,7 +134,8 @@ export default function Hero() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="hero section-wrap" id="home">
+    <div ref={journeyRef} className="journey" id="home">
+    <section ref={sectionRef} className="hero section-wrap">
       <HeroBackground />
       <div className="hero-copy">
         <p className="eyebrow"><span className="status-dot" /> MUSIC PRODUCER & CREATIVE DEVELOPER</p>
@@ -193,5 +202,6 @@ export default function Hero() {
         <span>DESIGN / SOUND / CODE</span>
       </div>
     </section>
+    </div>
   );
 }

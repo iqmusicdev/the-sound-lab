@@ -1014,3 +1014,10 @@ main { overflow-x: clip; }
   border-radius: 50%; border: 1px solid rgba(255,255,255,.8); box-shadow: 0 0 40px rgba(255,255,255,.25); opacity: 0;
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Viaje en el celular: el Hero conserva su altura natural */
+@media (max-width: 760px) {
+  .journey--on > .hero { min-height: auto; }
+  .journey--on + .music-section { margin-top: -45vh; margin-top: -45svh; }
+}
+.sand-burst { height: 100lvh; bottom: auto; } /* no cambia de tamaño con la barra del navegador */

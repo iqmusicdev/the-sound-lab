@@ -4,8 +4,10 @@ import { useEffect } from "react";
 
 export const journey = { p: 0 };
 
-// En móvil y con "reducir movimiento" el Hero se comporta como siempre.
-export const JOURNEY_QUERY = "(min-width: 761px) and (prefers-reduced-motion: no-preference)";
+// Con "reducir movimiento" o en pantallas muy bajas (móvil acostado) el Hero se comporta como siempre.
+export const JOURNEY_QUERY = "(min-height: 520px) and (prefers-reduced-motion: no-preference)";
+
+export const isSmall = () => window.matchMedia("(max-width: 760px), (pointer: coarse)").matches;
 
 // Momentos del viaje, en fracciones de journey.p (0 a 1).
 export const TIMELINE = {
@@ -37,6 +39,8 @@ export function useJourney(wrapRef, sectionRef, stageRef, onLeaveStart) {
     let frame = null;
     let start = 0;
     let length = 1;
+    let vh = window.innerHeight;
+    let vw = 0;
     let toCenter = { x: 0, y: 0 };
 
     const vars = ["--j-ui", "--j-sand", "--j-stay", "--j-zoom", "--j-x", "--j-y"];
@@ -47,7 +51,6 @@ export function useJourney(wrapRef, sectionRef, stageRef, onLeaveStart) {
       const set = (k, v) => wrap.style.setProperty(k, v);
       set("--j-ui", 1 - ramp(...TIMELINE.ui, p));
       // La arena acompaña toda la transición y se funde cuando Music ya está llegando.
-      const vh = window.innerHeight;
       const after = (window.scrollY - start - length) / vh; // 0 = fin del viaje, en pantallas
       set("--j-sand", 1 - ramp(-0.3, 0.4, after));
       set("--j-stay", `${Math.min(0.4, Math.max(0, after)) * vh}px`); // no sube con el Hero
@@ -85,7 +88,9 @@ export function useJourney(wrapRef, sectionRef, stageRef, onLeaveStart) {
         wrap.classList.remove("journey--away");
         return;
       }
-      const vh = window.innerHeight;
+      // En el celular la barra del navegador cambia el alto al hacer scroll: se ignora para que no salte.
+      if (window.innerWidth !== vw || !isSmall() || Math.abs(window.innerHeight - vh) > 160) vh = window.innerHeight;
+      vw = window.innerWidth;
       // Si el Hero es más alto que la pantalla, se fija cuando ya se ha visto entero.
       const top = Math.min(0, vh - section.offsetHeight);
       section.style.top = `${top}px`;

@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { BufferAttribute, BufferGeometry, ShaderMaterial, Vector2 } from "three";
-import { journey, ramp, TIMELINE as T } from "../lib/journey.js";
+import { journey, ramp, isSmall, TIMELINE as T } from "../lib/journey.js";
 
 const PHRASE = ["SOUND BECOMES", "MATTER."];
-const COUNT = 24000;
+const COUNT = isSmall() ? 9000 : 24000; // menos granos en el celular
 const TEXT_SHARE = 0.8; // el resto queda como polvo flotando
 
 // Dibuja la frase en un canvas oculto y devuelve un punto al azar dentro de las letras por grano.
@@ -27,8 +27,9 @@ function textTargets(width, height) {
 
   const pixels = ctx.getImageData(0, 0, width, height).data;
   const inside = [];
-  for (let y = 0; y < height; y += 2) {
-    for (let x = 0; x < width; x += 2) {
+  const step = width < 760 ? 1 : 2;
+  for (let y = 0; y < height; y += step) {
+    for (let x = 0; x < width; x += step) {
       if (pixels[(y * width + x) * 4 + 3] > 128) inside.push(x, y);
     }
   }
@@ -45,7 +46,7 @@ const VERT = /* glsl */ `
 attribute vec3 aDir;
 attribute vec4 aSeed;
 attribute vec2 aText;
-uniform float uP, uTime, uRadius, uDpr;
+uniform float uP, uTime, uRadius, uDpr, uGrain;
 uniform vec2 uSize, uCenter;
 uniform vec4 uBurst, uGather, uWind; // (inicio, fin, -, -)
 varying float vAlpha;
@@ -83,7 +84,7 @@ void main() {
   // Los granos grandes se afinan al formar las letras, para que se lean nítidas.
   near *= 1.0 - g * isText;
   float size = mix(1.4, 3.2, aSeed.y * aSeed.y) + near * 22.0;
-  gl_PointSize = size * uDpr;
+  gl_PointSize = size * uDpr * mix(1.0, uGrain, g * isText); // letras pequeñas, granos finos
   float dust = mix(1.0, 0.3, g * (1.0 - isText));
   vAlpha = smoothstep(uBurst.x - 0.012, uBurst.x + 0.012, uP) * (1.0 - w) * dust * (1.0 - near * 0.65);
   vTone = 0.55 + 0.45 * aSeed.x + g * isText * 0.3;
@@ -145,6 +146,7 @@ function Grains({ stageRef }) {
           uTime: { value: 0 },
           uRadius: { value: 100 },
           uDpr: { value: 1 },
+          uGrain: { value: 1 },
           uSize: { value: new Vector2(1, 1) },
           uCenter: { value: new Vector2() },
           uBurst: { value: [...T.burst, 0, 0] },
@@ -168,6 +170,7 @@ function Grains({ stageRef }) {
     u.uP.value = journey.p;
     u.uTime.value = st.clock.elapsedTime;
     u.uDpr.value = dpr;
+    u.uGrain.value = Math.min(1, Math.max(0.55, width / 1100));
     u.uSize.value.set(width, height);
     const stage = stageRef.current;
     if (!stage) return;
@@ -176,7 +179,8 @@ function Grains({ stageRef }) {
     if (journey.p < T.burst[1]) smoothed.current.set(box.left + box.width / 2, box.top + box.height / 2);
     u.uCenter.value.copy(smoothed.current);
     // Radio de la esfera en píxeles (cámara del Hero: distancia 7, fov 35).
-    u.uRadius.value = (1.28 * box.height) / 2 / 2.207;
+    const fit = Math.min(1, (4.414 * box.width) / box.height / 3.6); // igual que la escultura
+    u.uRadius.value = (1.28 * fit * box.height) / 2 / 2.207;
   });
 
   return <points geometry={geometry} material={material} frustumCulled={false} />;
@@ -184,6 +188,7 @@ function Grains({ stageRef }) {
 
 export default function SandBurst({ stageRef }) {
   const [active, setActive] = useState(false);
+  const [mounted, setMounted] = useState(false); // el segundo lienzo 3D solo se crea al empezar a bajar
   const layer = useRef(null);
   const wave = useRef(null);
 
@@ -193,6 +198,7 @@ export default function SandBurst({ stageRef }) {
       const p = journey.p;
       const on = p > T.burst[0] - 0.03 && p < 0.999;
       setActive(on);
+      if (p > 0.03) setMounted(true);
       layer.current.style.visibility = on ? "visible" : "hidden";
       // Onda expansiva: un aro fino que cruza la pantalla en el momento del estallido.
       const w = ramp(T.burst[0], T.burst[1], p);
@@ -207,9 +213,11 @@ export default function SandBurst({ stageRef }) {
   return (
     <div ref={layer} className="sand-burst" aria-hidden="true">
       <span ref={wave} className="sand-burst__wave" />
-      <Canvas dpr={[1, 2]} frameloop={active ? "always" : "never"} gl={{ antialias: false, alpha: true }}>
-        <Grains stageRef={stageRef} />
-      </Canvas>
+      {mounted && (
+        <Canvas dpr={[1, isSmall() ? 1.5 : 2]} frameloop={active ? "always" : "never"} gl={{ antialias: false, alpha: true }}>
+          <Grains stageRef={stageRef} />
+        </Canvas>
+      )}
     </div>
   );
 }

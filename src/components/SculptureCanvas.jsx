@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Color, DoubleSide, ShaderMaterial, TorusGeometry, Vector3 } from "three";
 import { CHROME_FRAG, DISSOLVE_FRAG, RINGS_VERT } from "../lib/sculptureShaders.js";
 import { CYMATIC_VERT } from "../lib/cymaticShaders.js";
-import { journey, ramp, TIMELINE } from "../lib/journey.js";
+import { useOnScreen } from "../lib/useOnScreen.js";
+import { journey, ramp, isSmall, TIMELINE } from "../lib/journey.js";
 
 const CHROME = "#d8d8d8"; // reflejo neutro para el cromo monocromático
 
@@ -294,10 +295,21 @@ function Sculpture(props) {
 }
 
 export default function SculptureCanvas({ pointer, onReady, frequency = 420, amplitude = 0.65, noise = 0, sound, active = false }) {
+  const box = useRef(null);
+  const onScreen = useOnScreen(box);
+  // Cuando la esfera ya estalló tampoco hace falta dibujarla.
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    const check = () => setGone(journey.p > TIMELINE.dissolve[1] + 0.02);
+    const timer = setInterval(check, 200);
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    <div className="stage-canvas">
+    <div className="stage-canvas" ref={box}>
       <Canvas
-        dpr={[1, 2]}
+        frameloop={onScreen && !gone ? "always" : "never"}
+        dpr={[1, isSmall() ? 1.5 : 2]}
         camera={{ position: [0, 0, 7], fov: 35 }}
         gl={{ antialias: true, powerPreference: "high-performance" }}
         onCreated={onReady}
@@ -339,9 +351,11 @@ export function RingsCanvas() {
     target.current = { x: 0, y: 0, active: false };
   };
   const mix = useRef(1);
+  const box = useRef(null);
+  const onScreen = useOnScreen(box);
   return (
-    <div className="music-rings-canvas" onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave}>
-      <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 7], fov: 35 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
+    <div ref={box} className="music-rings-canvas" onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave}>
+      <Canvas frameloop={onScreen ? "always" : "never"} dpr={[1, isSmall() ? 1.5 : 2]} camera={{ position: [0, 0, 7], fov: 35 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
         <FollowPointer target={target} pointer={pointer} />
         <Floating rotate={false} offsetY={0.3}>
           <Rings pointer={pointer} mix={mix} />

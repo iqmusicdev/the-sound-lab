@@ -65,7 +65,7 @@ void main() {
 }
 `;
 
-function Floating({ children, rotate = true }) {
+function Floating({ children, rotate = true, offsetY = 0 }) {
   const body = useRef(null);
   const glow = useRef(null);
   const reduceMotion = useReduceMotion();
@@ -86,7 +86,7 @@ function Floating({ children, rotate = true }) {
   useFrame((st) => {
     const time = st.clock.elapsedTime;
     const p = reduceMotion ? 0 : Math.sin((time * Math.PI * 2) / FLOAT_PERIOD);
-    body.current.position.y = p * FLOAT_HEIGHT;
+    body.current.position.y = offsetY + p * FLOAT_HEIGHT;
 
     // La rotación autónoma se conserva para la escultura del Hero,
     // pero puede desactivarse en escenas que requieren orientación fija.
@@ -357,7 +357,7 @@ export function RingsCanvas() {
     <div className="music-rings-canvas" onPointerMove={onMove} onPointerLeave={onLeave} onPointerCancel={onLeave}>
       <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 7], fov: 35 }} gl={{ antialias: true, powerPreference: "high-performance" }}>
         <FollowPointer target={target} pointer={pointer} />
-        <Floating rotate={false}>
+        <Floating rotate={false} offsetY={0.3}>
           <Rings pointer={pointer} mix={mix} />
         </Floating>
       </Canvas>

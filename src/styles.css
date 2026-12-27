@@ -1114,23 +1114,18 @@ main { overflow-x: clip; }
   backdrop-filter: none;
   border-bottom: 0;
 }
-.site-header { padding-inline: 6%; }
-@media (min-width: 761px) {
-  .site-header { padding-inline: max(3%, (100% - 1560px) / 2); } /* mismos bordes que el Hero */
-}
-.site-header .brand-name { font-size: 15px; line-height: 18px; }
-.site-header .main-nav { gap: 28px; margin-bottom: 16px; } /* a la altura de "THE SOUND LAB" */
-.site-header .main-nav a { color: #f2f2ef; font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: -.03em; text-transform: uppercase; }
+.site-header .brand-name { font-size: 17px; }
+.site-header .main-nav { gap: clamp(16px, 2vw, 28px); }
+.site-header .main-nav a { color: #f2f2ef; font-size: 15px; font-weight: 700; letter-spacing: -.06em; text-transform: uppercase; }
 .hero { padding-top: 141px; } /* deja el espacio que ahora ocupa la navbar encima */
 @media (max-width: 760px) {
   .hero { padding-top: 161px; }
-  .site-header { padding-inline: 6%; }
-  .site-header .main-nav { gap: 12px; }
+  .site-header .main-nav { gap: 10px; }
   .site-header .brand-name { font-size: 13px; }
-  .site-header .main-nav a { font-size: 11px; }
+  .site-header .main-nav a { font-size: 12px; }
 }
 @media (max-width: 359px) {
-  .site-header .main-nav { gap: 8px; }
+  .site-header .main-nav { gap: 7px; }
   .site-header .brand-name { font-size: 11px; }
   .site-header .main-nav a { font-size: 10px; }
 }

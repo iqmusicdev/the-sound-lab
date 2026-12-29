@@ -5,12 +5,34 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0e0e10" />
     <meta name="description" content="The Sound Lab — Andrés Restrepo. Sound, design and creative experiments." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>THE SOUND LAB / ANDRÉS RESTREPO</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      #loader { position: fixed; inset: 0; z-index: 200; touch-action: none; font-family: "DM Mono", monospace; color: #f5f5f0; }
+      .loader__bg { position: absolute; inset: 0; background: #0e0e10; }
+      .loader__sand { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .loader__info { position: absolute; left: 50%; bottom: 12%; width: min(320px, 76vw); transform: translateX(-50%); text-align: center; letter-spacing: .18em; }
+      .loader__brand { font: 700 15px "Space Grotesk", sans-serif; letter-spacing: -.04em; }
+      .loader__wave { display: block; width: 100%; height: 34px; margin: 14px 0 8px; }
+      .loader__read { display: flex; justify-content: space-between; font-size: 9px; color: #888; }
+      .loader__read b { font-weight: 500; color: #f5f5f0; }
+    </style>
+    <noscript><style>#loader { display: none; }</style></noscript>
   </head>
   <body>
+    <div id="loader" role="status" aria-label="Loading The Sound Lab">
+      <div class="loader__bg"></div>
+      <canvas class="loader__sand" aria-hidden="true"></canvas>
+      <div class="loader__info" aria-hidden="true">
+        <div class="loader__brand">THE SOUND LAB.</div>
+        <canvas class="loader__wave"></canvas>
+        <div class="loader__read"><span>TUNING</span><span><b class="loader__hz">000</b> HZ</span></div>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

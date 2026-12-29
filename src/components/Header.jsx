@@ -9,7 +9,7 @@ export default function Header() {
   return (
     <header className="site-header">
       <a className="brand" href="#home" aria-label="The Sound Lab home">
-        <span className="brand-name">THE SOUND LAB<span className="accent">.</span></span>
+        <span className="brand-name">THE SOUND LAB<span className="accent"></span></span>
         <span className="brand-owner">ANDRÉS RESTREPO</span>
       </a>
       <nav className="main-nav" aria-label="Main navigation">

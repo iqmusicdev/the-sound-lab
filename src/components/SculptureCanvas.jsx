@@ -5,6 +5,7 @@ import { CHROME_FRAG, DISSOLVE_FRAG, RINGS_VERT } from "../lib/sculptureShaders.
 import { CYMATIC_VERT } from "../lib/cymaticShaders.js";
 import { readBand } from "../lib/musicMeter.js";
 import { useOnScreen } from "../lib/useOnScreen.js";
+import { heroFloat } from "../lib/heroFloat.js";
 import { journey, ramp, isSmall, TIMELINE } from "../lib/journey.js";
 
 const CHROME = "#d8d8d8"; // reflejo neutro para el cromo monocromático
@@ -86,6 +87,7 @@ function Floating({ children, rotate = true, offsetY = 0, dissolves = false }) {
     const time = st.clock.elapsedTime;
     const p = reduceMotion ? 0 : Math.sin((time * Math.PI * 2) / FLOAT_PERIOD);
     body.current.position.y = offsetY + p * FLOAT_HEIGHT;
+    if (dissolves) heroFloat.y = p * FLOAT_HEIGHT;
 
     // La rotación autónoma se conserva para la escultura del Hero,
     // pero puede desactivarse en escenas que requieren orientación fija.

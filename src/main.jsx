@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App.jsx";
+import { runLoader } from "./lib/loader.js";
 import "./styles.css";
 
 // Al recargar, el sitio siempre empieza en el Hero (sin volver a la posición anterior).
@@ -15,3 +16,5 @@ ReactDOM.createRoot(document.getElementById("root")).render(
     <App />
   </React.StrictMode>
 );
+
+runLoader();

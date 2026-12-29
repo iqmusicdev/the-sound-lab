@@ -5,6 +5,7 @@ import Store from "./sections/Store.jsx";
 import Lab from "./sections/Lab.jsx";
 import About from "./sections/About.jsx";
 import Footer from "./components/Footer.jsx";
+import LabArrival from "./components/LabArrival.jsx";
 import { useReveal } from "./lib/reveal.js";
 
 export default function App() {
@@ -21,6 +22,7 @@ export default function App() {
         <About />
       </main>
       <Footer />
+      <LabArrival />
     </>
   );
 }
